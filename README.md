@@ -67,6 +67,7 @@ Prefer to do it yourself? **[docs/manual-install.md](docs/manual-install.md)**.
     - [AvatarIcon](#avataricon)
     - [FontAwesome](#fontawesome)
     - [GameIcon](#gameicon)
+    - [Icon fonts API](#icon-fonts-api-glyphs-names-attribution)
   - [Progress bars](#progress-bars)
     - [ProgressBar](#progressbar)
     - [ProgressBarImage](#progressbarimage)
@@ -1322,6 +1323,109 @@ Find names on game-icons.net (the last part of an icon's URL) or search [`gameIc
 ```
 
 </details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Icon fonts API (glyphs, names, attribution)
+
+`FontAwesome` and `GameIcon` are built on plain functions you can call yourself. Use them to put an icon glyph into any text: a `TextShape` in the world, a `Label`, or `uiText` on a `UiEntity`.
+
+You never need to know a glyph codepoint, and you never need to copy files out of `node_modules`. Everything is exported from the package entry:
+
+```ts
+import { FONT_AWESOME_FONT_SRC, FONT_AWESOME_ICONS, GAME_ICON_IDS, GAME_ICONS_FONT_SRC, gameIconUrl, resolveFontAwesomeIcon, resolveGameIcon } from '@stom66/dcl-ui-component-kit'
+```
+
+Never deep-import (`@stom66/dcl-ui-component-kit/src/...`) and never copy resolver files out of `node_modules` (see [`copy-icons`](#copy-icons-optional) if you need local source).
+
+| Export | What it is |
+|---|---|
+| `resolveGameIcon(name)` | Game icon name → `{ id, author, glyph, fontSrc, codepoint, index }`, or `undefined` if unknown |
+| `resolveFontAwesomeIcon(name, style?)` | Font Awesome name → `{ name, style, glyph, fontSrc, entry }`, or `undefined` if unknown |
+| `gameIconUrl(name)` | The icon's game-icons.net page (preview and author credit) |
+| `GAME_ICON_IDS` | Every game icon name (also the `GameIconId` type, so editors autocomplete) |
+| `FONT_AWESOME_ICONS`, `FONT_AWESOME_ALIASES` | Every Font Awesome name and alias |
+| `GAME_ICON_AUTHORS`, `GAME_ICON_AUTHOR_INDEX` | Contributor list, and the author of each `GAME_ICON_IDS` entry |
+| `GAME_ICONS_FONT_SRC`, `FONT_AWESOME_FONT_SRC` | Scene-relative TTF paths |
+
+**Get a glyph and font source.** Pass the friendly name; use `glyph` as the text value and `fontSrc` as the font:
+
+```tsx
+import { engine, TextShape, Transform } from '@dcl/sdk/ecs'
+import { Vector3 } from '@dcl/sdk/math'
+import { resolveGameIcon } from '@stom66/dcl-ui-component-kit'
+
+const icon = resolveGameIcon('oil-drum')
+if (icon) {
+	const sign = engine.addEntity()
+	Transform.create(sign, { position: Vector3.create(8, 2, 8) })
+	TextShape.create(sign, {
+		text    : icon.glyph,   // one private-use character
+		fontSize: 6,
+		fontSrc : icon.fontSrc, // 'assets/fonts/duck-game-icons.ttf'
+	})
+}
+```
+
+The same pair works for UI text:
+
+```tsx
+const icon = resolveGameIcon('oil-drum')
+
+<UiEntity uiText={{ value: icon?.glyph ?? '', fontSize: 32, fontSrc: icon?.fontSrc, font: 'sans-serif' }} />
+```
+
+Font Awesome works the same way, with an optional style (`'solid'`, `'regular'`, `'brands'`):
+
+```ts
+const star = resolveFontAwesomeIcon('star', 'regular')   // { glyph, fontSrc, ... }
+```
+
+Names are kebab-case (`crossed-swords`), camelCase (`crossedSwords`), or `author/name` (`lorc/crossed-swords`) for the few names two contributors share. Prefix forms from other tools (`game-icons:oil-drum`, `gi-oil-drum`, `fa-star`) are accepted too. Unknown names return `undefined`, so check the result before using it.
+
+**Get the font files into your scene.** `npm install` runs `scripts/postinstall.js`, which copies the kit's `assets/fonts/` (the four icon TTFs plus their license notices) into your scene's `assets/fonts/`, next to the stock textures. Package managers often block dependency install scripts, so don't rely on it. Run this once after installing, and again after every kit upgrade (new icons shift game-icon codepoints, so the font and the kit version must match):
+
+```bash
+npx @stom66/dcl-ui-component-kit copy-assets
+```
+
+Like any `fontSrc`, the glyphs only render once the font is converted to an asset bundle. See [`docs/game-icons.md`](docs/game-icons.md) for the Explorer details.
+
+**Icon names are public API.** An icon is never renamed or removed without a [CHANGELOG](CHANGELOG.md) entry and a major version bump. New icons are added freely.
+
+#### Attribution (game icons, CC BY 3.0)
+
+Game icons come from [game-icons.net](https://game-icons.net) and are licensed **CC BY 3.0** (a few contributors CC0). **If your scene shows game icons, you must credit the authors.** `FontAwesome` icons do not need on-screen credit.
+
+- Each icon's author is `resolveGameIcon(name).author`, and listed per icon in [`gameIcons.icons.ts`](src/ui-component-kit/fonts/gameIcons.icons.ts).
+- The full contributor list ships as `assets/fonts/LICENSE-game-icons.md` (copied into your scene with the font; keep it there). See also [`docs/licensing.md`](docs/licensing.md).
+
+A minimal credit, for an in-scene credits panel or your scene description:
+
+> Icons made by Lorc, Delapouite and contributors. Available on https://game-icons.net (CC BY 3.0)
+
+Or credit exactly the icons you use, straight from the resolver:
+
+```tsx
+import { Text, resolveGameIcon } from '@stom66/dcl-ui-component-kit'
+
+const used    = ['oil-drum', 'crossed-swords']
+const authors = [...new Set(used.map((name) => resolveGameIcon(name)?.author).filter(Boolean))]
+
+<Text value={`Icons by ${authors.join(', ')} - game-icons.net (CC BY 3.0)`} fontSize={12} />
+```
+
+#### `copy-icons` (optional)
+
+If you need the resolver source locally (to read, fork or bundle it yourself), copy it out with the CLI instead of reaching into `node_modules`:
+
+```bash
+npx @stom66/dcl-ui-component-kit copy-icons src/icons
+```
+
+This copies the icon maps and resolvers (`gameIcons.icons.ts`, `gameIcons.resolve.ts`, `fontAwesome.icons.ts`, `fontAwesome.resolve.ts`, `index.ts`) into `<destDir>`, relative to your project root. They only import each other. It does not copy fonts; `copy-assets` does that. Most scenes do not need this command.
 
 <sub>[↑ Back to contents](#contents)</sub>
 

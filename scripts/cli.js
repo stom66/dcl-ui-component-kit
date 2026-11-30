@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const { copyStockAssets, LOG_PREFIX, resolveConsumerRoot } = require('./lib/assets')
+const { runCopyIcons } = require('./lib/copyIcons')
 const { initTheme } = require('./lib/themeScaffold')
 
 
@@ -16,6 +17,8 @@ Commands:
                            (images → ./assets/images/ui-component-kit,
                             fonts  → ./assets/fonts)
                            (required after npm install — postinstall may be blocked)
+  copy-icons <destDir>     Copy the icon maps + resolvers (fonts/*.ts) into <destDir> for local source
+                           (fonts are not copied: run copy-assets for those)
   init-theme [name]        Scaffold a theme folder under src/themes/<name>
   help                     Show this help
 
@@ -64,6 +67,9 @@ async function main() {
 	switch (command) {
 		case 'copy-assets':
 			runCopyAssets()
+			break
+		case 'copy-icons':
+			runCopyIcons(rest)
 			break
 		case 'init-theme':
 			await initTheme(rest)

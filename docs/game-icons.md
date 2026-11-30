@@ -81,10 +81,10 @@ npm run build-game-icons
 
 Then:
 
-1. Check the output line: icon count, font size, and **`removeOverlaps=yes`**. If it says `NO`, install `skia-pathops` and rebuild before publishing.
+1. Check the output line: icon count, font size, and **`removeOverlaps=yes`**. If it says `NO`, install `skia-pathops` and rebuild before publishing. Then run `npm test`: it fails if any icon name in the map no longer resolves to a glyph.
 2. Run the showcase scene and open **Components → Icons**: the game icons and the colour row should render (no empty squares).
 3. Commit `assets/fonts/duck-game-icons.ttf`, `assets/fonts/LICENSE-game-icons.md` and `src/ui-component-kit/fonts/gameIcons.icons.ts` together.
-4. Add a line to [upgrade-caveats.md](./upgrade-caveats.md) if names were removed or renamed upstream (scenes using them will log `GameIcon: unknown icon`), and remind consumers to re-run `copy-assets`. New icons shift codepoints, so the scene's font copy must match the installed kit.
+4. Icon names are public API. If names were removed or renamed upstream (scenes using them will log `GameIcon: unknown icon`), that is a breaking change: add a [CHANGELOG](../CHANGELOG.md) entry listing the old and new names, add a line to [upgrade-caveats.md](./upgrade-caveats.md), and bump the **major** version. Adding icons is always fine. Either way, remind consumers to re-run `copy-assets`. New icons shift codepoints, so the scene's font copy must match the installed kit.
 
 **Build options:** `--only a,b,c` builds a small pilot set. It overwrites the outputs, so run a full build afterwards.
 

@@ -20,7 +20,7 @@ This project redistributes **[Font Awesome Free](https://fontawesome.com)** for 
 |---|---|
 | Component | `FontAwesome` — look up icons by name; renders TTF glyphs via `fontSrc` |
 | Fonts | `assets/fonts/duck-font-awesome-solid.ttf`, `…-regular.ttf`, `…-brands.ttf` |
-| Notice | `assets/fonts/LICENSE-OFL.txt` (must ship with the fonts) |
+| Notice | `assets/fonts/LICENSE-font-awesome.txt` (must ship with the fonts) |
 | Full kit | **[fontawesome.com](https://fontawesome.com)** — Free (or Pro) download |
 | License | [Font Awesome Free license](https://fontawesome.com/license/free) (icons: CC BY 4.0; fonts: SIL OFL 1.1; code: MIT) |
 

@@ -30,15 +30,17 @@
     "src/ui-component-kit",
     "assets/images/ui-component-kit/*.png",
     "assets/fonts/*.ttf",
-    "assets/fonts/LICENSE-OFL.txt",
+    "assets/fonts/LICENSE-font-awesome.txt",
     "assets/fonts/LICENSE-game-icons.md",
     "scripts/cli.js",
     "scripts/postinstall.js",
     "scripts/lib/assets.js",
+    "scripts/lib/copyIcons.js",
     "scripts/lib/themeScaffold.js",
     "scripts/convert-fa-fonts.py",
     "scripts/generate-fa-icons.py",
     "scripts/build-game-icons.py",
+    "CHANGELOG.md",
     "INSTALL.md",
     "docs/manual-install.md",
     "docs/upgrade-caveats.md",
@@ -58,6 +60,8 @@
     "build": "sdk-commands build",
     "postinstall": "node scripts/postinstall.js",
     "copy-assets": "node scripts/cli.js copy-assets",
+    "check-icons": "node scripts/check-icons.js",
+    "test": "node scripts/check-icons.js",
     "convert-fa-fonts": "python scripts/convert-fa-fonts.py",
     "generate-fa-icons": "python scripts/generate-fa-icons.py",
     "build-game-icons": "python scripts/build-game-icons.py",
@@ -81,7 +85,8 @@
   "devDependencies": {
     "@dcl/asset-packs": "latest",
     "@dcl/js-runtime": "7.33.0",
-    "@dcl/sdk": "7.33.0"
+    "@dcl/sdk": "7.33.0",
+    "esbuild": ">=0.18.0"
   },
   "engines": {
     "node": ">=16.0.0",
