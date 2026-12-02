@@ -1,4 +1,6 @@
 export { Background }             from './background'
+export { Backdrop }               from './backdrop'
+export type { BackdropProps }     from './backdrop'
 export { BackgroundGradient }     from './background.gradient'
 export type { GradientDirection } from './background.gradient'
 export { Column }                 from './column'

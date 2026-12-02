@@ -67,11 +67,15 @@ Every kit component (`Row`, `Column`, `Text`, `Label`, `Background`, buttons, ic
 | `borderColor` / `borderWidth` / `borderRadius` | — | Border shorthands (`borderColor` defaults to a darkened fill when a width is set) |
 | `aspectRatio` | `number` | Derive missing axis |
 | `width` / `height` | `PositionUnit` | Size |
+| `tooltip` | `{ id, content, delay? }` | Show a tooltip after a hover delay (default 500 ms) on kit components that use `KitEntityProps` |
 | `flexWrap` / `alignItems` / `justifyContent` / `padding` / `margin` / … | — | Layout shorthands (lifted from `uiTransform`; shorthands win) |
+| `tooltip` | `string` | Id of a `<Tooltip>` inside this element — adds the hover handlers ([Tooltips](#tooltips)) |
 | `uiTransform` / `uiBackground` / `uiText` | native | Escape hatches |
 | `children` | JSX | Content |
 
 Prefer shorthands over nesting when a single field is enough.
+
+Tooltips on kit controls can be set directly with `tooltip={{ id, content, delay? }}`. For a raw SDK `UiEntity`, spread `getTooltipHandlers({ id, content, delay? })` onto it. `SetupUiComponentKit` mounts the shared tooltip overlay automatically. The SDK exposes hover enter/leave callbacks but no cursor coordinates, so the overlay is centered on screen; `delay` is how long the pointer must remain over the trigger.
 
 For your own components, type props as `KitEntityProps` and spread `resolveKitEntityProps(props)` onto a `UiEntity` — it turns the shorthands into native props, scales numeric `uiText.fontSize`, and drops anything `UiEntity` does not understand. `UiComponentKitProps` is the shorthand-only subset.
 
@@ -766,6 +770,182 @@ Pointer: wheel and slider pick on `mouseDown` (so a drag can start); presets fol
 Demo: showcase **Components → Color Picker** (`demo.colorPicker.layer.tsx`).
 
 ---
+
+## Tooltips
+
+`Tooltip` + the shared `tooltipHostLayer` (mounted by `SetupUiComponentKit` automatically). Two parts, because react-ecs has no event bubbling, so a child can't see its parent's hover:
+
+1. Put a `<Tooltip id="…">` **inside** the element that triggers it. It renders the bubble.
+2. Point the trigger at it: `tooltip="<id>"` on any kit component, or spread `getTooltipTriggerProps('<id>')` onto a raw SDK `UiEntity` (which also needs `pointerFilter: 'block'`).
+
+```tsx
+<ButtonText id="btn_save" textLabel="Save" tooltip="tip_save">
+	<Tooltip id="tip_save" text="Save your progress" position="above" />
+</ButtonText>
+
+<UiEntity
+	uiTransform={{ width: 64, height: 64, pointerFilter: 'block' }}
+	{...getTooltipTriggerProps('tip_gem')}
+>
+	<GameIcon icon="gem-pendant" fontSize={48} />
+	<Tooltip id="tip_gem" text="Worth 50 coins" position="below" width={220} />
+</UiEntity>
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique id (required) — the trigger's `tooltip` value |
+| `text` | `string` | Bubble text |
+| `content` | `() => JSX` | Custom bubble body (wins over `text`) |
+| `position` | `'above' \| 'below' \| 'left' \| 'right' \| 'cursor'` | Default `'cursor'` |
+| `delay` | `number` | ms the cursor must be **still** over the trigger (default `800`) |
+| `width` | `number` | Fixed width; text wraps. Omit for one line |
+| `gap` | `number` | px between trigger and bubble (default `6`) |
+| `backgroundColor` / `fontColor` / `fontSize` | | Bubble styling |
+
+**Timing.** One system (`tooltip.registry.ts`) watches the single hovered trigger. It counts only while the cursor is still; any movement resets it, so sweeping the mouse over a control never pops its tooltip. Anchored tooltips stay until the pointer leaves; `cursor` tooltips appear just above the cursor and vanish the moment it moves, then re-arm.
+
+**Stacking.** Anchored bubbles and dropdown menus render in place, absolutely positioned (no layout shift). They draw over UI that comes *earlier* in the tree and under UI that comes *later*. Arrange for that rather than reaching for `zIndex`: the Unity explorer re-sorts siblings by `zIndex`, which also moves them in the flex layout, so a `zIndex` that changes when an overlay opens makes the trigger jump (and a tooltip trigger jumps out from under the cursor, so the tooltip flickers).
+
+- To let a menu cover the button *below* it, list that button first and lay the stack out with `ColumnReverse` (it still appears below on screen). See `demo.dropdowns.layer.tsx`.
+- In a row of triggers, a `right`-opening bubble or menu hides under the next sibling: put it last, or leave room. A `left`-opening one draws over the previous sibling, which is fine.
+- Inside a `Row` whose children use `cols`, each child sits in its own cell wrapper, so these rules apply between cells; fixed widths keep the triggers as direct siblings.
+- `cursor` tooltips render in the host layer and always sit on top.
+
+Helpers: `isTooltipVisible(id)`, `getVisibleTooltip()`, `hideTooltip()`, `TOOLTIP_DEFAULT_DELAY`. Mobile has no hover: tooltips are a desktop affordance.
+
+## Dropdowns
+
+`Dropdown`, `DropdownItem`, `DropdownDivider`. The menu is absolute, so it opens **over** the layout instead of pushing siblings down. One dropdown is open at a time, and one shared system closes it when the player clicks anywhere else (UI or world).
+
+```tsx
+<Dropdown id="dd_sort" label={`Sort: ${sortBy}`} cols={4}>
+	<DropdownItem id="dd_sort_name"  label="Name"  selected={sortBy === 'Name'}  callback={() => { sortBy = 'Name' }} />
+	<DropdownItem id="dd_sort_level" label="Level" selected={sortBy === 'Level'} callback={() => { sortBy = 'Level' }} />
+	<DropdownDivider />
+	<DropdownItem id="dd_sort_reset" label="Reset" icon="rotate" danger callback={reset} />
+</Dropdown>
+```
+
+| `Dropdown` option | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique id (required) |
+| `label` | `string` | Default trigger: `ButtonText` + chevron |
+| `trigger` | `(state) => JSX` | Custom trigger. Wire `state.toggle` to its click and `state.onMouseDown` to its `onMouseDown` |
+| `direction` | `'down' \| 'up' \| 'left' \| 'right' \| 'center'` | Default `'down'`; `center` overlays the trigger |
+| `align` | `'start' \| 'center' \| 'end'` | Menu alignment along the trigger edge |
+| `menuWidth` | `PositionUnit` | Default: trigger width (up / down), 220 px (others) |
+| `gap` | `number` | px between trigger and menu (default `4`) |
+| `cols` / `width` / `height` / `uiTransform` | | Trigger box size (forwarded, so it works inside `cols` rows) |
+| `onOpenChange` | `(open) => void` | |
+
+| `DropdownItem` option | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique among items on screen |
+| `label` / `icon` | `string` | Icon is a Font Awesome name |
+| `selected` | `boolean` | Check mark (select-style menus) |
+| `danger` / `disabled` | `boolean` | |
+| `closeOnSelect` | `boolean` | Default `true` |
+| `callback` | `() => void` | Mobile on `mouseDown`, desktop on `mouseUp` |
+
+Code: `openDropdown(id)`, `closeDropdown(id?)`, `toggleDropdown(id)`, `isDropdownOpen(id)`. Custom menu content that should not count as a click-off calls `markDropdownPointerInside()` from its `onMouseDown`. Stacking follows the same rules as tooltips (see **Stacking** above): to cover the content below a dropdown, put that content earlier in the tree with `ColumnReverse`.
+
+## Carousel
+
+Horizontally sliding slides: one child per slide, each filling the carousel box (nest anything inside). The root clips and each slide's `left` is animated.
+
+```tsx
+<Carousel id="news" width="100%" height={260} showControls showIndicators autoPlay={4}>
+	<Column>{/* slide 1 */}</Column>
+	<Column>{/* slide 2 */}</Column>
+</Carousel>
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique id (required) |
+| `width` / `height` | `PositionUnit` | Required |
+| `loop` | `boolean` | Wrap last ↔ first (default `true`) |
+| `reverse` | `boolean` | "Next" enters from the left |
+| `showControls` | `boolean` | Transparent left / right quarter zones; the chevron grows on hover |
+| `showIndicators` | `boolean` | Clickable dots |
+| `autoPlay` | `number` | Seconds per slide (`0` = off) |
+| `transitionTime` / `easing` | | Default `0.4` s, ease-out cubic |
+| `onChange` | `(index) => void` | |
+
+External controls (a character select with your own buttons): `carouselNext(id)`, `carouselPrev(id)`, `setCarouselIndex(id, i)`, `getCarouselIndex(id)`. One system animates every carousel.
+
+## Accordion / Collapse
+
+`Collapse` is one expandable section; `Accordion` stacks them with shared borders and rounds only the outer corners. Collapses that share a `group` are exclusive.
+
+```tsx
+<Accordion id="faq" defaultOpen="rules" items={[
+	{ id: 'rules',   title: 'How do I play?', content: () => <Text value="…" /> },
+	{ id: 'rewards', title: 'What do I win?', content: () => <Text value="…" /> },
+]} />
+
+<Collapse id="patch_notes" title="Patch notes" icon="list-check">
+	<Text value="…" />
+</Collapse>
+```
+
+`Accordion`: `id`, `items`, `alwaysOpen` (default `false` = exclusive), `defaultOpen`, `cols`. `Collapse`: `id`, `title`, `icon`, `defaultOpen`, `group`, `corners`, `headerColor`, `bodyColor`, `onToggle`, `cols`. Code: `isCollapseOpen(id)`, `setCollapseOpen(id, open)`, `toggleCollapse(id)` (accordion item ids are `<accordionId>_<itemId>`).
+
+## Tabs
+
+Tab buttons (top corners rounded) sitting on a rounded panel. The active tab shares the panel colour; the bar is inset by the panel radius so the first tab clears the corner.
+
+```tsx
+<Tabs id="profile" height={220} tabs={[
+	{ id: 'stats',  label: 'Stats',  icon: 'chart-simple', content: () => <StatsView /> },
+	{ id: 'quests', label: 'Quests', icon: 'scroll',       content: () => <QuestList /> },
+]} />
+```
+
+Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`, `backgroundColor`, `cols`, `onChange`. Code: `getActiveTab(id)`, `setActiveTab(id, tabId)`.
+
+## Stepper
+
+Vertical objective list: numbered circles joined by a line. Steps before `completed` take `completeColor` (circle, line, label); the current step gets a ring.
+
+```tsx
+<Stepper completed={1} steps={[
+	{ label: 'Talk to the Quartermaster', description: 'By the docks' },
+	'Collect 5 driftwood',
+	'Light the signal fire',
+]} />
+```
+
+Options: `steps` (string or `{ label, description? }`), `completed`, `size` (36), `lineWidth` (4), `completeColor` (success), `activeColor` (primary), `pendingColor` (secondary), `completedIcon` (e.g. `'check'` instead of the number), `spacing`, `cols`.
+
+## ChoiceList
+
+Answer rows for dialogue choices and quizzes. Rows highlight on hover; prefixes make options easy to refer to.
+
+```tsx
+<ChoiceList id="dlg_gear" prefix="letters" options={['A lantern', 'A torch', 'Nothing']} onSelect={(i) => pick(i)} />
+```
+
+Options: `id`, `options`, `prefix` (`'letters'` A/B/C, `'numbers'` 1/2/3, `'none'`), `highlightColor`, `selectedIndex`, `rowHeight` (48), `cols`, `onSelect(index, option)`.
+
+## Backdrop (modals)
+
+A semi-transparent overlay that dims and blocks what is behind a modal. It fills its parent, so use it as the first child of a `ZoneType.FullScreen` Layer and keep the dialog a sibling:
+
+```tsx
+super({ id: 'confirm-leave', zone: ZoneType.FullScreen, canBeHidden: true, startHidden: true, zIndex: 2000,
+	uiTransform: { alignItems: 'center', justifyContent: 'center' } })
+
+protected body() {
+	return [
+		<Backdrop key="backdrop" onClick={() => this.hide()} />,
+		<Column key="dialog" width="34vw" backgroundColor={theme.colors.body} borderRadius={16} padding={20}>…</Column>,
+	]
+}
+```
+
+Options: `opacity` (0.6), `color` (black), `onClick`, `zIndex`. Full example: `layouts/demo.modal.layer.tsx`.
 
 ## Animations
 

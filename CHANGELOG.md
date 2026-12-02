@@ -12,6 +12,16 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - New icons shift game-icon codepoints, so every icon release asks consumers to re-run `npx @stom66/dcl-ui-component-kit copy-assets`.
 - `npm test` fails when an icon in the maps does not resolve to a glyph.
 
+## Unreleased
+
+### Added
+
+- `Tooltip` + `tooltipHostLayer` (added by `SetupUiComponentKit` automatically). Place the `Tooltip` inside its trigger; the trigger takes `tooltip="<id>"` (any kit component, via `KitEntityProps`) or `getTooltipTriggerProps(id)` (raw `UiEntity`). Positions `above` / `below` / `left` / `right` / `cursor`; 800 ms default delay that only counts while the cursor is still. One shared hover system for the whole scene.
+- `Dropdown`, `DropdownItem`, `DropdownDivider`: menus that overlay the layout, open `down` / `up` / `left` / `right` / `center`, one open at a time, close on click-off.
+- `Carousel`: sliding slides with optional hover controls, dot indicators, auto-play, `loop` / `reverse`, and `carouselNext` / `carouselPrev` / `setCarouselIndex` for external buttons.
+- `Collapse` and `Accordion`; `Tabs`; `Stepper` (objective list); `ChoiceList` (dialogue answers); `Backdrop` (modal dimming).
+- Showcase: component demos for tooltips, dropdowns, carousel, accordion, tabs and stepper; layout demos for dialogue boxes (continue, flipped, auto, confirm, choice, narrator) and a modal with a backdrop.
+
 ## 0.6.1
 
 ### Added

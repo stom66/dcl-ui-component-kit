@@ -19,6 +19,26 @@ export { ButtonHold, getButtonHoldProgress, getButtonHoldProps } from './buttons
 export type { ButtonHoldProps }   from './buttons'
 
 
+// Carousel
+export { Carousel, carouselNext, carouselPrev, getCarouselIndex, setCarouselIndex } from './carousel'
+export type { CarouselProps } from './carousel'
+
+
+// Choice list
+export { ChoiceList } from './choiceList'
+export type { ChoiceListPrefix, ChoiceListProps } from './choiceList'
+
+
+// Collapse / accordion
+export { Accordion, Collapse, isCollapseOpen, setCollapseOpen, toggleCollapse } from './collapse'
+export type { AccordionItem, AccordionProps, CollapseCorners, CollapseProps } from './collapse'
+
+
+// Dropdowns
+export { closeDropdown, Dropdown, DropdownDivider, DropdownItem, getOpenDropdown, isDropdownOpen, markDropdownPointerInside, openDropdown, toggleDropdown } from './dropdown'
+export type { DropdownAlign, DropdownDirection, DropdownItemProps, DropdownProps, DropdownTriggerState } from './dropdown'
+
+
 // Color picker
 export { ColorPicker, getColorPickerColor, getColorPickerHex, getColorPickerProps, hexToRgb, hsvToRgb, rgbToHex, rgbToHsv, setColorPickerColor } from './colorPicker'
 export type { ColorPickerChangeHandler, ColorPickerProps, ColorPickerState, Hsv, Rgb } from './colorPicker'
@@ -30,6 +50,8 @@ export { Header }                 from './header'
 
 // Helpers
 export { Background }             from './helpers'
+export { Backdrop }               from './helpers'
+export type { BackdropProps }     from './helpers'
 export { BackgroundGradient }     from './helpers'
 export type { GradientDirection } from './helpers'
 export { Column }                 from './helpers'
@@ -96,6 +118,21 @@ export type { ToggleProps }       from './inputs'
 // Toasts
 export { clearToastGroup, hideToast, showToast, toastHostLayer, ToastHostLayer } from './toasts'
 export type { ShowToastOptions, ToastGroupPolicy, ToastItem, ToastPhase, ToastPosition } from './toasts'
+
+
+// Stepper
+export { Stepper } from './stepper'
+export type { StepperProps, StepperStep } from './stepper'
+
+
+// Tabs
+export { getActiveTab, setActiveTab, Tabs } from './tabs'
+export type { TabItem, TabsProps } from './tabs'
+
+
+// Tooltips
+export { getTooltipTriggerProps, getVisibleTooltip, hideTooltip, isTooltipVisible, Tooltip, TOOLTIP_DEFAULT_DELAY, tooltipHostLayer, TooltipHostLayer } from './tooltips'
+export type { TooltipConfig, TooltipPosition, TooltipProps } from './tooltips'
 
 
 // Zones

@@ -82,6 +82,15 @@ Prefer to do it yourself? **[docs/manual-install.md](docs/manual-install.md)**.
     - [Wiggle](#wiggle)
   - [Notifications](#notifications)
     - [ToastHostLayer](#toasthostlayer)
+  - [Overlays and navigation](#overlays-and-navigation)
+    - [Tooltip](#tooltip)
+    - [Dropdown](#dropdown)
+    - [Carousel](#carousel)
+    - [Accordion / Collapse](#accordion--collapse)
+    - [Tabs](#tabs)
+    - [Stepper](#stepper)
+    - [ChoiceList](#choicelist)
+    - [Backdrop](#backdrop)
 - [Example layouts](#example-layouts)
   - [Scoreboard / leaderboard](#scoreboard--leaderboard)
   - [Game status / round timer](#game-status--round-timer)
@@ -89,6 +98,8 @@ Prefer to do it yourself? **[docs/manual-install.md](docs/manual-install.md)**.
   - [Settings menu](#settings-menu)
   - [Hotbars / abilities](#hotbars--abilities)
   - [Loading screen](#loading-screen)
+  - [Dialogues](#dialogues)
+  - [Modal](#modal)
 - [License & credits](#license--credits)
 - [This repo as a demo scene](#this-repo-as-a-demo-scene)
 - [Agent guidance](#agent-guidance)
@@ -1906,6 +1917,249 @@ SetupUiComponentKit({
 
 ---
 
+## Overlays and navigation
+
+Full options for everything in this section: [docs/components.md](docs/components.md#tooltips).
+
+### Tooltip
+
+A hover tooltip. Put the `Tooltip` inside the element that triggers it, and point that element at it with `tooltip="<id>"`. It shows once the cursor has been **still** over the trigger for `delay` ms (800 by default), so moving the mouse across a button doesn't pop it early.
+
+**Minimum usage**
+
+```tsx
+<ButtonText id="btn_save" textLabel="Save" tooltip="tip_save">
+ <Tooltip id="tip_save" text="Save your progress" />
+</ButtonText>
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<ButtonText id="btn_save" textLabel="Save" tooltip="tip_save">
+ <Tooltip
+  id       = "tip_save"
+  text     = "Save your progress to the cloud"
+  position = "above"   // above | below | left | right | cursor (default)
+  delay    = {800}     // ms the cursor must stay still
+  width    = {240}     // fixed width → text wraps
+ />
+</ButtonText>
+
+// Raw SDK UiEntity trigger
+<UiEntity uiTransform={{ width: 64, height: 64, pointerFilter: 'block' }} {...getTooltipTriggerProps('tip_gem')}>
+ <Tooltip id="tip_gem" text="Worth 50 coins" position="below" />
+</UiEntity>
+```
+
+`cursor` tooltips appear just above the pointer and disappear as soon as it moves.
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Dropdown
+
+A button that opens a menu over the layout (it never pushes the content below it down). Clicking anywhere else closes it.
+
+**Minimum usage**
+
+```tsx
+<Dropdown id="dd_actions" label="Actions">
+ <DropdownItem id="dd_edit" label="Edit" callback={() => edit()} />
+ <DropdownItem id="dd_delete" label="Delete" danger callback={() => remove()} />
+</Dropdown>
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<Dropdown
+ id        = "dd_sort"
+ label     = {`Sort: ${sortBy}`}
+ cols      = {4}
+ direction = "down"    // down | up | left | right | center
+ align     = "start"   // start | center | end
+ menuWidth = {220}
+ onOpenChange = {(open) => {}}
+>
+ <DropdownItem id="dd_sort_name" label="Name" icon="font" selected={sortBy === 'Name'} callback={() => { sortBy = 'Name' }} />
+ <DropdownDivider />
+ <DropdownItem id="dd_sort_off" label="Disabled option" disabled />
+</Dropdown>
+```
+
+Open / close from code with `openDropdown(id)`, `closeDropdown(id?)`, `toggleDropdown(id)`.
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Carousel
+
+Slides that glide left and right. Each child is one slide and can hold any layout. Optional hover controls (the chevron grows as you hover each side), dots and auto-play, or drive it from your own buttons.
+
+**Minimum usage**
+
+```tsx
+<Carousel id="news" width={480} height={260} showControls>
+ <Column>{/* slide 1 */}</Column>
+ <Column>{/* slide 2 */}</Column>
+</Carousel>
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<Carousel
+ id             = "news"
+ width          = "100%"
+ height         = {260}
+ showControls
+ showIndicators
+ autoPlay       = {4}      // seconds per slide
+ loop           = {true}
+ reverse        = {false}  // true: "next" enters from the left
+ transitionTime = {0.4}
+ onChange       = {(index) => {}}
+>
+ {slides.map((s) => <Column key={s.id}>{/* … */}</Column>)}
+</Carousel>
+
+// Character select: your own buttons either side
+<ButtonText id="hero_prev" textLabel="<" callback={() => carouselPrev('heroes')} />
+<Carousel id="heroes" width={170} height={200}>{/* portraits */}</Carousel>
+<ButtonText id="hero_next" textLabel=">" callback={() => carouselNext('heroes')} />
+```
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Accordion / Collapse
+
+Expand / collapse sections. `Accordion` stacks them and keeps one open at a time.
+
+**Minimum usage**
+
+```tsx
+<Accordion id="faq" items={[
+ { id: 'rules', title: 'How do I play?', content: () => <Text value="Capture the flag…" /> },
+ { id: 'prizes', title: 'What do I win?', content: () => <Text value="Coins and badges." /> },
+]} />
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<Accordion id="faq" alwaysOpen={false} defaultOpen="rules" items={items} />
+
+<Collapse id="patch_notes" title="Patch notes" icon="list-check" defaultOpen={false} onToggle={(open) => {}}>
+ <Text value="…" />
+</Collapse>
+```
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Tabs
+
+Tab buttons on top of a rounded content panel.
+
+**Minimum usage**
+
+```tsx
+<Tabs id="profile" tabs={[
+ { id: 'stats', label: 'Stats', content: () => <StatsView /> },
+ { id: 'quests', label: 'Quests', content: () => <QuestList /> },
+]} />
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<Tabs id="profile" height={220} defaultTab="quests" onChange={(tabId) => {}} tabs={[
+ { id: 'stats', label: 'Stats', icon: 'chart-simple', content: () => <StatsView /> },
+ { id: 'quests', label: 'Quests', icon: 'scroll', content: () => <QuestList /> },
+]} />
+```
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Stepper
+
+Objective list or tutorial steps: numbered circles joined by a line, with completed steps highlighted.
+
+**Minimum usage**
+
+```tsx
+<Stepper completed={1} steps={['Talk to the Quartermaster', 'Collect 5 driftwood', 'Light the fire']} />
+```
+
+<details>
+<summary><b>Full usage</b></summary>
+
+```tsx
+<Stepper
+ completed     = {questStep}
+ steps         = {[{ label: 'Talk to the Quartermaster', description: 'By the docks' }, 'Collect 5 driftwood']}
+ completeColor = {theme.colors.success}
+ activeColor   = {theme.colors.primary}
+ completedIcon = "check"   // optional: tick instead of the number
+/>
+```
+
+</details>
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### ChoiceList
+
+Answer rows for dialogue choices and quizzes, prefixed A / B / C (or 1 / 2 / 3). Rows highlight on hover.
+
+```tsx
+<ChoiceList id="gear" options={['A lantern', 'A torch', 'Nothing']} prefix="letters" onSelect={(i) => pick(i)} />
+```
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Backdrop
+
+Dims the screen behind a modal and blocks clicks to it. Use it as the first child of a full-screen Layer, with the dialog beside it (see the [Modal](#modal) layout).
+
+```tsx
+return [
+ <Backdrop key="backdrop" opacity={0.6} onClick={() => this.hide()} />,
+ <Column key="dialog">{/* … */}</Column>,
+]
+```
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
 ## Example layouts
 
 Ready-made UI patterns built from the kit's components. This section will grow as more layouts are added.
@@ -1945,6 +2199,14 @@ Status bars, a selectable 8-slot item hotbar with stack counts and cooldown swee
 Full-screen loading screen with progress and tips.
 
 ![Loading screen layout](docs/media/layout-loadingScreen.gif)
+
+### Dialogues
+
+Bottom-of-screen dialogue box: speaker portrait on the left (`cols={2}`), text beside it, Continue at the bottom right. The demo plays a short conversation covering each variant: flipped (portrait right, for the other side of a conversation), auto-advancing (no button), confirm (Accept / Decline), choice (A / B / C rows via `ChoiceList`) and narrator (no portrait). Source: `src/exampleThemes/showcase/layers/layouts/demo.dialogues.layer.tsx`.
+
+### Modal
+
+Title, body and footer actions over an optional dimming `Backdrop`. Clicking the backdrop closes it. Source: `src/exampleThemes/showcase/layers/layouts/demo.modal.layer.tsx`.
 
 ## License & credits
 

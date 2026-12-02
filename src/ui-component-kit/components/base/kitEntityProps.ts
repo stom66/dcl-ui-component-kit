@@ -5,6 +5,7 @@ import { getTheme } from '../../styles'
 import { resolveAspectDimensions } from '../../utils/aspect'
 import { darken } from '../../utils/colors'
 import { scaleUiTextFontSize } from '../../utils/typography'
+import { getTooltipTriggerProps } from '../tooltips/tooltip.registry'
 
 import { mergeTransformShorthands, type UiTransformShorthandProps } from './transformShorthands'
 
@@ -26,6 +27,8 @@ export type UiComponentKitProps = UiTransformShorthandProps & {
 	aspectRatio    ?: number
 	width          ?: PositionUnit | 'auto'
 	height         ?: PositionUnit | 'auto'
+	/** Id of a `<Tooltip>` placed inside this element. Adds the hover handlers. */
+	tooltip        ?: string
 }
 
 /**
@@ -215,6 +218,7 @@ export function resolveKitEntityProps({
 	uiBackground,
 	uiText,
 	uiTransform,
+	tooltip,
 	width,
 	// transform shorthands (lifted from uiTransform)
 	display,
@@ -242,6 +246,7 @@ export function resolveKitEntityProps({
 }: KitEntityProps): ResolvedKitEntityProps {
 	const fill = backgroundColor
 	const size = resolveBoxSize(width, height, aspectRatio, uiTransform)
+	const tooltipHandlers = getTooltipTriggerProps(tooltip)
 	const mergedTransform = mergeTransformShorthands(
 		undefined,
 		uiTransform,
@@ -288,7 +293,17 @@ export function resolveKitEntityProps({
 		uiText      : scaleUiTextFontSize(uiText),
 		onMouseDown,
 		onMouseUp,
-		onMouseEnter,
-		onMouseLeave,
+		onMouseEnter: onMouseEnter || tooltipHandlers.onMouseEnter
+			? () => {
+				onMouseEnter?.()
+				tooltipHandlers.onMouseEnter?.()
+			}
+			: undefined,
+		onMouseLeave: onMouseLeave || tooltipHandlers.onMouseLeave
+			? () => {
+				onMouseLeave?.()
+				tooltipHandlers.onMouseLeave?.()
+			}
+			: undefined,
 	}
 }

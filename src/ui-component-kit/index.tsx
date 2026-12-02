@@ -3,6 +3,7 @@ import ReactEcs, { ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
 
 import type { KitScreenInset, Layer } from './components/layers'
 import { ZoneType } from './components/zones'
+import { tooltipHostLayer } from './components/tooltips'
 import { safeZonesDesktopLayer, safeZonesMobileLayer } from './debug'
 import { setTheme } from './styles/theme'
 import type { Theme, ThemeCustomize } from './styles/theme'
@@ -19,6 +20,8 @@ export type { VisibilityPosition, ZoneProps } from './components/zones'
 export { AvatarIcon, Background, BackgroundGradient, Bounce, ButtonImage, ButtonImageClose, ButtonHold, ButtonText, Checkbox, clearToastGroup, Code, ColorPicker, Column, ColumnReverse, DEFAULT_AVATAR_USER_ID, Divider, FlashBorder, FlashColor, FontAwesome, GameIcon, getButtonHoldProgress, getButtonHoldProps, getCheckboxProps, getCheckboxValue, getColorPickerColor, getColorPickerHex, getColorPickerProps, getNumberInputProps, getNumberInputValue, getRangeSliderProps, getRangeSliderValue, getSegmentedControlIndex, getSegmentedControlProps, getSegmentedControlValue, getToggleProps, Grid, H1, H2, H3, H4, H5, H6, Header, hideToast, Icon, IconCharacter, IconNumber, IconString, IconSymbol, isPlaying, Label, mergeUiBackground, NumberInput, playOnce, ProgressBar, ProgressBarImage, ProgressBarRadial, progressToRadialFrame, Pulse, RangeSlider, resolveContentInset, resolveKitEntityProps, resolveRadialInset, resolveSpriteLocalFrame, resolveUiBackground, Row, RowReverse, SectionHeader, SegmentedControl, SegmentedControlOption, setCheckboxValue, setColorPickerColor, setLooping, setNumberInputValue, setPlaying, setRangeSliderValue, setSegmentedControlIndex, setSegmentedControlValue, Shake, showToast, Spinner, spriteCycleFrameCount, spriteFrameToUvCell, SpriteIcon, Text, Toggle, toastHostLayer, ToastHostLayer, UiBox, Wiggle } from './components'
 export type { ColorPickerChangeHandler, ColorPickerProps, ColorPickerState } from './components'
 export type { ShowToastOptions, ToastGroupPolicy, ToastItem, ToastPhase, ToastPosition } from './components'
+export { Accordion, Backdrop, Carousel, carouselNext, carouselPrev, ChoiceList, closeDropdown, Collapse, Dropdown, DropdownDivider, DropdownItem, getActiveTab, getCarouselIndex, getOpenDropdown, getTooltipTriggerProps, getVisibleTooltip, hideTooltip, isCollapseOpen, isDropdownOpen, isTooltipVisible, markDropdownPointerInside, openDropdown, setActiveTab, setCarouselIndex, setCollapseOpen, Stepper, Tabs, toggleCollapse, toggleDropdown, Tooltip, TOOLTIP_DEFAULT_DELAY, tooltipHostLayer, TooltipHostLayer } from './components'
+export type { AccordionItem, AccordionProps, BackdropProps, CarouselProps, ChoiceListPrefix, ChoiceListProps, CollapseCorners, CollapseProps, DropdownAlign, DropdownDirection, DropdownItemProps, DropdownProps, DropdownTriggerState, StepperProps, StepperStep, TabItem, TabsProps, TooltipConfig, TooltipPosition, TooltipProps } from './components'
 export { FONT_AWESOME_ALIASES, FONT_AWESOME_FONT_SRC, FONT_AWESOME_ICONS, normalizeIconName, pickStyle, resolveCanonicalName, resolveFontAwesomeIcon, unicodeToGlyph } from './fonts'
 export type { FontAwesomeIconEntry, FontAwesomeStyle, ResolvedFontAwesomeIcon } from './fonts'
 export { GAME_ICON_AUTHOR_INDEX, GAME_ICON_AUTHORS, GAME_ICON_IDS, GAME_ICONS_BUILD, GAME_ICONS_FONT_SRC, gameIconUrl, normalizeGameIconName, resolveGameIcon } from './fonts'
@@ -183,7 +186,10 @@ export function SetupUiComponentKit({
 	installPointerInputWorkaround()
 
 	const activeTheme = setTheme(theme)
-	const stack       = [...layers]
+	// Cursor tooltips need one full-canvas host; add it unless the scene listed it.
+	const stack       = layers.includes(tooltipHostLayer)
+		? [...layers]
+		: [...layers, tooltipHostLayer]
 	// isMobile() is unreliable at module import — resolve virtual canvas here.
 	const virtual     = syncVirtualCanvasToPlatform()
 

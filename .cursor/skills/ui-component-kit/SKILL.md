@@ -3,7 +3,8 @@ name: ui-component-kit
 description: >-
   Build and extend Decentraland UI Component Kit layers, zones, and components.
   Use when creating UI, popups, HUDs, layers, zones, timers, themes, buttons
-  (ButtonImage / ButtonText), custom icon packs / texture atlases, Affinity
+  (ButtonImage / ButtonText), tooltips, dropdowns, carousels, tabs, accordions,
+  steppers, dialogue boxes, modals, custom icon packs / texture atlases, Affinity
   artboard grids, Affinity install / MCP setup, splitting UI into layers, or
   anything under src/ui-component-kit (including examples).
   MUST be read before adding or changing a Layer or button.
@@ -763,7 +764,7 @@ All in `components/inputs/`; each keeps per-`id` state and supports `value` (con
 | Number in a range | `RangeSlider` | `min` / `max` / `step`, `onChange` + `onChangeEnd`. `shape="round" \| "inset" \| "capsule"` (round thumb / thumb inside a thick groove / tall pill thumb). `width` must be px / vw / vh. Taps jump to the nearest of `tapCells` (the full mobile interface); desktop hold-drag |
 | Pick a colour | `ColorPicker` (`components/colorPicker/`) | HSV wheel + optional brightness slider (`showValueSlider`) + `presets` hex swatches. `defaultColor` (hex or `Color4`), `size`, `gridResolution` (tap precision). `onChange(color, hex)`; game code: `getColorPickerColor(id)` / `getColorPickerHex(id)` / `setColorPickerColor(id, c)`. Taps snap to a cell; desktop hold-drag. Demo: `demo.colorPicker.layer.tsx` |
 
-Do not hand-roll a sliding selector or a drag slider — use these. For a dropdown or text field use the SDK `Dropdown` / `Input`.
+Do not hand-roll a sliding selector or a drag slider — use these. For a menu that opens over the layout use the kit `Dropdown` (see **Tooltips, dropdowns and other overlays**); for a native select or text field use the SDK `Dropdown` / `Input` (import the kit one under an alias if you need both).
 
 ## Progress bars
 
@@ -853,6 +854,56 @@ showToast({
 ```
 
 See `demo.toasts.layer.tsx`. The host registry is generic enough for a future UI particle system.
+
+## Tooltips, dropdowns and other overlays
+
+### Tooltips — two parts, one system
+
+```tsx
+<ButtonText id="btn_save" textLabel="Save" tooltip="tip_save">
+	<Tooltip id="tip_save" text="Save your progress" position="above" />
+</ButtonText>
+```
+
+- The `<Tooltip>` goes **inside** the trigger and renders the bubble. The trigger supplies hover: `tooltip="<id>"` on any kit component, or `{...getTooltipTriggerProps('<id>')}` on a raw `UiEntity` (plus `pointerFilter: 'block'`). react-ecs does not bubble pointer events, so a child cannot detect its parent's hover — do not try to make `Tooltip` a hit-area overlay (a `block` child steals the parent's clicks).
+- `position`: `above` / `below` / `left` / `right` (in place, absolute) or `cursor` (default; rendered by `tooltipHostLayer`, which `SetupUiComponentKit` adds automatically). `delay` defaults to **800 ms**.
+
+**One hover-timer system for the whole scene (critical — agents).** `tooltip.registry.ts` registers a single `engine.addSystem` that tracks the one element under the cursor, reads `PrimaryPointerInfo.screenCoordinates`, and counts only while the cursor is still (movement resets the timer; `cursor` tooltips hide on movement). **Never** add a system, `timers` callback, `tweenValue` or interval per tooltip / per trigger — dozens of hoverable items would each run every frame for nothing. New hover-delay behaviour goes into that one system. The same rule applies to the other overlay families below: dropdowns (`sys_dropdownClickOff`) and carousels (`sys_carousels`) each have exactly one system that iterates per-`id` state.
+
+### Dropdowns
+
+```tsx
+<Dropdown id="dd_sort" label="Sort by" cols={4} direction="down">
+	<DropdownItem id="dd_sort_name" label="Name" callback={() => sortBy('name')} />
+</Dropdown>
+```
+
+Menus are absolute: they overlay, never push siblings. One open at a time; click-off closes (shared system). Custom triggers use `trigger={(s) => …}` and must wire `s.toggle` + `s.onMouseDown`. Do not hand-roll a full-screen click catcher for click-off — it would sit over the menu or other layers and eat clicks.
+
+### Overlay stacking — never toggle `zIndex` on in-flow elements (critical — agents)
+
+The Unity explorer implements `uiTransform.zIndex` by **re-sorting siblings**, and that order is also the flex layout order. Giving an in-flow element a higher `zIndex` when something opens moves it to the end of its row / column: a dropdown trigger jumps position, and a tooltip trigger jumps out from under the cursor, so the tooltip shows, the pointer "leaves", it hides, the trigger jumps back — visible flicker and layout stutter. A constant `zIndex` on an **absolute** element (overlay anchors, carousel controls) is fine.
+
+Overlays (anchored tooltips, dropdown menus) are absolute children of their trigger. They draw over UI **earlier** in the tree and under UI **later** in it. Design for that:
+
+- Menu must cover the control below it → list that control first and use `ColumnReverse` (still renders below). Reference: `demo.dropdowns.layer.tsx`.
+- Row of triggers → `right`-opening overlays go last; `left`-opening ones are fine anywhere.
+- `cols` rows wrap each child in its own cell; prefer fixed `width`s for rows of overlay triggers.
+- Anything that must always be on top (cursor tooltips, toasts) belongs in a host layer, not in place.
+
+### Other components
+
+| Need | Component | Notes |
+|---|---|---|
+| Image / card slider, character select | `Carousel` | One child per slide. `showControls`, `showIndicators`, `autoPlay`, `loop`, `reverse`. External buttons: `carouselNext(id)` / `carouselPrev(id)` / `setCarouselIndex(id, i)` |
+| Expand / collapse sections | `Collapse` / `Accordion` | Shared `group` = exclusive. Bodies stay mounted (`display: 'none'`) |
+| Tabbed panel | `Tabs` | `tabs: { id, label, icon?, content }[]` |
+| Objective list / tutorial steps | `Stepper` | `completed` = number of done steps |
+| Dialogue answers / quiz | `ChoiceList` | `prefix="letters" \| "numbers" \| "none"` |
+| Modal dimming | `Backdrop` | First child of a `ZoneType.FullScreen` Layer; dialog as a sibling. See `layouts/demo.modal.layer.tsx` |
+| NPC dialogue box | layout example | `layouts/demo.dialogues.layer.tsx` — portrait (`cols={2}`) + text + actions, flipped / auto-advance / confirm / choice / narrator variants |
+
+Hidden overlay parts (tooltip bubbles, closed menus, inactive tabs, off-screen slides) stay mounted under `display: 'none'` — same reason as hidden Layers (ReactEcs recycles torn-down entities into other layers).
 
 ## Component prop forwarding
 
