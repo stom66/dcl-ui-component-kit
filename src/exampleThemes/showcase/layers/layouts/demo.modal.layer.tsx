@@ -46,7 +46,7 @@ export class DemoModalLayer extends Layer {
 				borderColor     = {alpha(theme.colors.light, 0.15)}
 			>
 				<Row key="header" alignItems="center" justifyContent="space-between">
-					<H4 key="title" value="Leave the match?" />
+					<H4 key="title" value="Leave the match?" width="auto" flexShrink={1} />
 					<ButtonText
 						key             = "btn_modal_x"
 						id              = "btn_modal_x"

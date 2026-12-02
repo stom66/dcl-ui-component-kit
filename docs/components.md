@@ -810,7 +810,10 @@ Demo: showcase **Components → Color Picker** (`demo.colorPicker.layer.tsx`).
 - To let a menu cover the button *below* it, list that button first and lay the stack out with `ColumnReverse` (it still appears below on screen). See `demo.dropdowns.layer.tsx`.
 - In a row of triggers, a `right`-opening bubble or menu hides under the next sibling: put it last, or leave room. A `left`-opening one draws over the previous sibling, which is fine.
 - Inside a `Row` whose children use `cols`, each child sits in its own cell wrapper, so these rules apply between cells; fixed widths keep the triggers as direct siblings.
+- Leave room under a row of triggers whose menus or bubbles hang below it (padding / margin), because the next section of the layer comes later in the tree and will cover them.
 - `cursor` tooltips render in the host layer and always sit on top.
+
+> **Caveat: an in-place overlay cannot be forced above everything else on its layer.** `zIndex` only orders siblings, and in the Unity explorer it also re-sorts them in the layout. The only overlays guaranteed to sit on top are ones rendered by a host layer (`cursor` tooltips, toasts), and those need a screen position: the SDK does not report where a UI element ended up on screen, so menus and anchored tooltips cannot be moved into a host layer.
 
 Helpers: `isTooltipVisible(id)`, `getVisibleTooltip()`, `hideTooltip()`, `TOOLTIP_DEFAULT_DELAY`. Mobile has no hover: tooltips are a desktop affordance.
 

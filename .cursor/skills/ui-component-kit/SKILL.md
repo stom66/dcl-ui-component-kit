@@ -889,6 +889,8 @@ Overlays (anchored tooltips, dropdown menus) are absolute children of their trig
 - Menu must cover the control below it → list that control first and use `ColumnReverse` (still renders below). Reference: `demo.dropdowns.layer.tsx`.
 - Row of triggers → `right`-opening overlays go last; `left`-opening ones are fine anywhere.
 - `cols` rows wrap each child in its own cell; prefer fixed `width`s for rows of overlay triggers.
+- Leave padding under a row of triggers whose overlays hang below it — the next section is later in the tree and covers them.
+- There is **no** way to force an in-place overlay above everything on its layer (`zIndex` is sibling-only and re-sorts layout; the SDK reports no element screen rects, so it cannot be moved to a host layer). Do not promise it; arrange the tree instead.
 - Anything that must always be on top (cursor tooltips, toasts) belongs in a host layer, not in place.
 
 ### Other components

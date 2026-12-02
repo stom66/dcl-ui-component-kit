@@ -78,6 +78,10 @@ export function TooltipBubble({
 }
 
 
+/** Width of the invisible above / below anchor box (virtual px) — the widest a bubble can be. */
+const ANCHOR_SPAN = 800
+
+
 // MARK: anchorTransform
 /**
  * Absolute box hugging one edge of the trigger. The bubble is centred inside it
@@ -93,8 +97,10 @@ function anchorTransform(position: Exclude<TooltipPosition, 'cursor'>, gap: numb
 	}
 
 	switch (position) {
-		case 'above': return { ...base, position: { bottom: '100%', left: 0 }, width: '100%', height: 'auto', flexDirection: 'column', justifyContent: 'flex-end', padding: { bottom: gap } }
-		case 'below': return { ...base, position: { top: '100%', left: 0 }, width: '100%', height: 'auto', flexDirection: 'column', justifyContent: 'flex-start', padding: { top: gap } }
+		// A wide box centred on the trigger (left 50% − half its width). Sized to the
+		// trigger instead, Yoga squeezes the bubble to the trigger width and the text overflows.
+		case 'above': return { ...base, position: { bottom: '100%', left: '50%' }, width: ANCHOR_SPAN, margin: { left: -ANCHOR_SPAN / 2 }, height: 'auto', flexDirection: 'column', justifyContent: 'flex-end', padding: { bottom: gap } }
+		case 'below': return { ...base, position: { top: '100%', left: '50%' }, width: ANCHOR_SPAN, margin: { left: -ANCHOR_SPAN / 2 }, height: 'auto', flexDirection: 'column', justifyContent: 'flex-start', padding: { top: gap } }
 		case 'left' : return { ...base, position: { top: 0, right: '100%' }, width: 'auto', height: '100%', flexDirection: 'row', justifyContent: 'flex-end', padding: { right: gap } }
 		case 'right': return { ...base, position: { top: 0, left: '100%' }, width: 'auto', height: '100%', flexDirection: 'row', justifyContent: 'flex-start', padding: { left: gap } }
 	}

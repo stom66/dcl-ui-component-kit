@@ -6,7 +6,7 @@ import { alpha, Background, ButtonText, Column, ColumnReverse, Dropdown, Dropdow
 const SORT_OPTIONS = ['Name', 'Level', 'Last online']
 let sortBy         = SORT_OPTIONS[0]
 
-const DIRECTIONS: DropdownDirection[] = ['up', 'left', 'center', 'right']
+const DIRECTIONS: DropdownDirection[] = ['right', 'up', 'center', 'left']
 
 
 // MARK: notify
@@ -57,9 +57,14 @@ export class DemoDropdownsLayer extends Layer {
 					fontColor = {alpha(theme.colors.light, 0.75)}
 				/>
 
-				<Label key="lbl_dirs" cols={12} value="Direction: up · left · center · right" backgroundColor={theme.colors.secondary} />
-				{/* No cols here (cols wraps each child in its own cell). `right` is last so its menu has nothing after it to hide under. */}
-				<Row key="dirs" justifyContent="space-around" padding={{ top: 120, right: 0, bottom: 0, left: 0 }}>
+				<Label key="lbl_dirs" cols={12} value="Direction: right · up · center · left" backgroundColor={theme.colors.secondary} />
+				{/*
+					No cols (cols wraps each child in its own cell). `right` first and `left` last so the
+					side menus open inward. Narrow buttons + 140 px side menus keep each side
+					menu inside the gap, clear of the next button (which would cover it). The bottom padding leaves room for menus that hang below
+					the buttons: the section after this Row comes later in the tree and would cover them.
+				*/}
+				<Row key="dirs" justifyContent="space-between" padding={{ top: 100, right: 0, bottom: 70, left: 0 }}>
 					{DIRECTIONS.map((direction) => (
 						<Dropdown
 							key       = {`dd_dir_${direction}`}
@@ -67,8 +72,8 @@ export class DemoDropdownsLayer extends Layer {
 							label     = {direction}
 							direction = {direction}
 							align     = "center"
-							menuWidth = {direction === 'up' ? undefined : 180}
-							width     = {150}
+							menuWidth = {direction === 'up' ? undefined : 140}
+							width     = {120}
 						>
 							<DropdownItem key="a" id={`dd_dir_${direction}_a`} label="First"  callback={() => notify(`${direction}: First`)} />
 							<DropdownItem key="b" id={`dd_dir_${direction}_b`} label="Second" callback={() => notify(`${direction}: Second`)} />
