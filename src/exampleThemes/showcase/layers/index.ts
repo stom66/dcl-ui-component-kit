@@ -1,5 +1,5 @@
 import type { Layer } from '../../../ui-component-kit'
-import { toastHostLayer } from '../../../ui-component-kit'
+import { toastHostLayer, tooltipHostLayer } from '../../../ui-component-kit'
 
 import { demoAnimationsLayer }               from './components/demo.animations.layer'
 import { demoBackgroundsLayer }              from './components/demo.backgrounds.layer'
@@ -30,6 +30,12 @@ import { demoSpriteIconLayer }               from './components/demo.spriteIcon.
 import { demoTextLayer }                     from './components/demo.text.layer'
 import { demoToastsLayer }                   from './components/demo.toasts.layer'
 import { demoInputsLayer }                   from './components/demo.inputs.layer'
+import { demoAccordionLayer }                from './components/demo.accordion.layer'
+import { demoCarouselLayer }                 from './components/demo.carousel.layer'
+import { demoDropdownsLayer }                from './components/demo.dropdowns.layer'
+import { demoStepperLayer }                  from './components/demo.stepper.layer'
+import { demoTabsLayer }                     from './components/demo.tabs.layer'
+import { demoTooltipsLayer }                 from './components/demo.tooltips.layer'
 import { infoLayer }                         from './info.layer'
 
 import { demoHotbarsLayer }                  from './layouts/demo.hotbars.layer'
@@ -38,6 +44,8 @@ import { demoLoadingScreenFullLayer, demoLoadingScreenLayer } from './layouts/de
 import { demoMatchSummaryLayer }             from './layouts/demo.matchSummary.layer'
 import { demoSettingsMenuLayer }             from './layouts/demo.settingsMenu.layer'
 import { demoTimersLayer }                   from './layouts/demo.timers.layer'
+import { demoDialoguesLayer }                from './layouts/demo.dialogues.layer'
+import { demoModalLayer }                    from './layouts/demo.modal.layer'
 
 import { demoComponentsNavLayer, demoLayoutsNavLayer, demoNavTabsLayer, demoZonesNavLayer } from './nav/demo.nav.layer'
 
@@ -82,6 +90,12 @@ export const layers: Layer[] = [
 	demoToastsLayer,
 	demoInputsLayer,
 	demoColorPickerLayer,
+	demoAccordionLayer,
+	demoCarouselLayer,
+	demoDropdownsLayer,
+	demoStepperLayer,
+	demoTabsLayer,
+	demoTooltipsLayer,
 
 	// Layout demos.
 	demoTimersLayer,
@@ -91,7 +105,10 @@ export const layers: Layer[] = [
 	demoHotbarsLayer,
 	demoLoadingScreenLayer,
 	demoLoadingScreenFullLayer,
+	demoDialoguesLayer,
+	demoModalLayer,
 
 	infoLayer,
 	toastHostLayer,
+	tooltipHostLayer,
 ]

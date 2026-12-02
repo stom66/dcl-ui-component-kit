@@ -12,6 +12,12 @@ import { demoSpriteIconLayer } from '../components/demo.spriteIcon.layer'
 import { demoTextLayer } from '../components/demo.text.layer'
 import { demoToastsLayer } from '../components/demo.toasts.layer'
 import { demoInputsLayer } from '../components/demo.inputs.layer'
+import { demoAccordionLayer } from '../components/demo.accordion.layer'
+import { demoCarouselLayer } from '../components/demo.carousel.layer'
+import { demoDropdownsLayer } from '../components/demo.dropdowns.layer'
+import { demoStepperLayer } from '../components/demo.stepper.layer'
+import { demoTabsLayer } from '../components/demo.tabs.layer'
+import { demoTooltipsLayer } from '../components/demo.tooltips.layer'
 
 import { demoHotbarsLayer } from '../layouts/demo.hotbars.layer'
 import { demoListLayer } from '../layouts/demo.list.layer'
@@ -19,6 +25,8 @@ import { demoLoadingScreenLayer } from '../layouts/demo.loadingScreen.layer'
 import { demoMatchSummaryLayer } from '../layouts/demo.matchSummary.layer'
 import { demoSettingsMenuLayer } from '../layouts/demo.settingsMenu.layer'
 import { demoTimersLayer } from '../layouts/demo.timers.layer'
+import { demoDialoguesLayer } from '../layouts/demo.dialogues.layer'
+import { demoModalLayer } from '../layouts/demo.modal.layer'
 
 
 /** Component demo panels (opened from the Components sidebar). */
@@ -35,6 +43,12 @@ export const COMPONENT_PANEL_LAYERS: Layer[] = [
 	demoTextLayer,
 	demoToastsLayer,
 	demoInputsLayer,
+	demoAccordionLayer,
+	demoCarouselLayer,
+	demoDropdownsLayer,
+	demoStepperLayer,
+	demoTabsLayer,
+	demoTooltipsLayer,
 ]
 
 /** Layout demo panels (opened from the Layouts sidebar). */
@@ -45,6 +59,8 @@ export const LAYOUT_PANEL_LAYERS: Layer[] = [
 	demoSettingsMenuLayer,
 	demoHotbarsLayer,
 	demoLoadingScreenLayer,
+	demoDialoguesLayer,
+	demoModalLayer,
 ]
 
 /** Every centre content panel — only one visible at a time. */

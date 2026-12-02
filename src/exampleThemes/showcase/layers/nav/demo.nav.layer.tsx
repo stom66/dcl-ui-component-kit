@@ -15,6 +15,12 @@ import { demoSpriteIconLayer } from '../components/demo.spriteIcon.layer'
 import { demoTextLayer } from '../components/demo.text.layer'
 import { demoToastsLayer } from '../components/demo.toasts.layer'
 import { demoInputsLayer } from '../components/demo.inputs.layer'
+import { demoAccordionLayer } from '../components/demo.accordion.layer'
+import { demoCarouselLayer } from '../components/demo.carousel.layer'
+import { demoDropdownsLayer } from '../components/demo.dropdowns.layer'
+import { demoStepperLayer } from '../components/demo.stepper.layer'
+import { demoTabsLayer } from '../components/demo.tabs.layer'
+import { demoTooltipsLayer } from '../components/demo.tooltips.layer'
 
 import { demoHotbarsLayer } from '../layouts/demo.hotbars.layer'
 import { demoListLayer } from '../layouts/demo.list.layer'
@@ -22,6 +28,8 @@ import { demoLoadingScreenLayer } from '../layouts/demo.loadingScreen.layer'
 import { demoMatchSummaryLayer } from '../layouts/demo.matchSummary.layer'
 import { demoSettingsMenuLayer } from '../layouts/demo.settingsMenu.layer'
 import { demoTimersLayer } from '../layouts/demo.timers.layer'
+import { demoDialoguesLayer } from '../layouts/demo.dialogues.layer'
+import { demoModalLayer } from '../layouts/demo.modal.layer'
 
 import { infoLayer } from '../info.layer'
 import { hideAllZonePreviews, ZONE_PREVIEWS } from '../zones/demo.zones'
@@ -33,19 +41,25 @@ import { DemoSidebarLayer, type FaIconName, type NavEntry } from './demo.sidebar
 // MARK: Sidebars
 /** Components sidebar — one entry per kit component demo. */
 export const demoComponentsNavLayer = new DemoSidebarLayer('demo-nav-components', [
+	{ id: 'btn_demo_accordion',   label: 'Accordion',   icon: 'bars',              layer: demoAccordionLayer },
 	{ id: 'btn_demo_animations',  label: 'Animations',  icon: 'wandMagicSparkles', layer: demoAnimationsLayer },
 	{ id: 'btn_demo_backgrounds', label: 'Backgrounds', icon: 'image',             layer: demoBackgroundsLayer },
 	{ id: 'btn_demo_buttons',     label: 'Buttons',     icon: 'handPointer',       layer: demoButtonsLayer },
+	{ id: 'btn_demo_carousel',    label: 'Carousel',    icon: 'image',             layer: demoCarouselLayer },
 	{ id: 'btn_demo_color_picker', label: 'Color Picker', icon: 'palette',           layer: demoColorPickerLayer },
+	{ id: 'btn_demo_dropdowns',   label: 'Dropdowns',   icon: 'caretDown',         layer: demoDropdownsLayer },
 	{ id: 'btn_demo_grids',       label: 'Grids',       icon: 'cubes',             layer: demoGridsLayer },
 	{ id: 'btn_demo_icons',       label: 'Icons',       icon: 'star',              layer: demoIconsLayer },
 	{ id: 'btn_demo_inputs',      label: 'Inputs',      icon: 'sliders',           layer: demoInputsLayer },
 	{ id: 'btn_demo_sprite_icon', label: 'Sprite Icon', icon: 'play',              layer: demoSpriteIconLayer },
 	{ id: 'btn_demo_layout',      label: 'Cols / Rows', icon: 'bars',              layer: demoLayoutLayer },
 	{ id: 'btn_demo_progress',    label: 'Progress',    icon: 'hourglassHalf',     layer: demoProgressLayer },
+	{ id: 'btn_demo_stepper',     label: 'Stepper',     icon: 'clipboardCheck',    layer: demoStepperLayer },
+	{ id: 'btn_demo_tabs',        label: 'Tabs',        icon: 'folder',            layer: demoTabsLayer },
 	{ id: 'btn_demo_text',        label: 'Text',        icon: 'pencil',            layer: demoTextLayer },
 	{ id: 'btn_demo_toasts',      label: 'Toasts',      icon: 'bell',              layer: demoToastsLayer },
-])
+	{ id: 'btn_demo_tooltips',    label: 'Tooltips',    icon: 'comment',           layer: demoTooltipsLayer },
+], { buttonHeight: 36 })
 
 /** Layouts sidebar — full example screens built from several components. */
 export const demoLayoutsNavLayer = new DemoSidebarLayer('demo-nav-layouts', [
@@ -55,6 +69,8 @@ export const demoLayoutsNavLayer = new DemoSidebarLayer('demo-nav-layouts', [
 	{ id: 'btn_demo_settings_menu',  label: 'Settings Menu',   icon: 'gear',          layer: demoSettingsMenuLayer },
 	{ id: 'btn_demo_hotbars',        label: 'Hotbars / Abilities', icon: 'gamepad',   layer: demoHotbarsLayer },
 	{ id: 'btn_demo_loading_screen', label: 'Loading Screen',  icon: 'hourglass',     layer: demoLoadingScreenLayer },
+	{ id: 'btn_demo_dialogues',      label: 'Dialogues',       icon: 'comments',      layer: demoDialoguesLayer },
+	{ id: 'btn_demo_modal',          label: 'Modal',           icon: 'message',       layer: demoModalLayer },
 ])
 
 /**
