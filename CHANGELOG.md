@@ -12,7 +12,9 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - New icons shift game-icon codepoints, so every icon release asks consumers to re-run `npx @stom66/dcl-ui-component-kit copy-assets`.
 - `npm test` fails when an icon in the maps does not resolve to a glyph.
 
-## Unreleased
+## 0.6.2
+
+**New release: carousels, accordions, dialogue windows, dropdowns, drop-ups and drop-outs, modals, steppers, tabs and tooltips.**
 
 ### Added
 
@@ -21,6 +23,14 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - `Carousel`: sliding slides with optional hover controls, dot indicators, auto-play, `loop` / `reverse`, and `carouselNext` / `carouselPrev` / `setCarouselIndex` for external buttons.
 - `Collapse` and `Accordion`; `Tabs`; `Stepper` (objective list); `ChoiceList` (dialogue answers); `Backdrop` (modal dimming).
 - Showcase: component demos for tooltips, dropdowns, carousel, accordion, tabs and stepper; layout demos for dialogue boxes (continue, flipped, auto, confirm, choice, narrator) and a modal with a backdrop.
+
+### Notes
+
+- In-place overlays (anchored tooltips, dropdown menus) draw over UI earlier in the tree and under UI later in it. Do not toggle `zIndex` to lift them: the Unity explorer re-sorts siblings by `zIndex`, which moves them in the layout. See **Stacking** in `docs/components.md`.
+
+### Docs
+
+- README recordings for every new component and layout. The colour picker GIF is re-encoded with a full-range palette, the source MP4s are gone, and the intro video is now `duck-overview`.
 
 ## 0.6.1
 
