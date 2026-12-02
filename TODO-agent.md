@@ -16,6 +16,14 @@ Crop to the component or panel, matching the existing captures in `docs/media/`.
 | File | Capture |
 |---|---|
 | `docs/media/components/button-hold.gif` | Buttons panel: both hold buttons, one filled to completion (pulse), one released early (drain) |
+| `docs/media/tooltips.gif` | Tooltips panel: hover above / below / left / right buttons, then the cursor tooltip appearing and vanishing on move |
+| `docs/media/dropdowns.gif` | Dropdowns panel: Actions menu covering the button below, select-style pick, one side menu, click-off closing |
+| `docs/media/carousel.gif` | Carousel panel: auto-play, hover chevrons growing, character select buttons |
+| `docs/media/accordion.png` | Accordion panel, one item open |
+| `docs/media/tabs.gif` | Tabs panel: switching all three tabs |
+| `docs/media/stepper.gif` | Stepper panel: Complete next ×2, then Reset |
+| `docs/media/layout-dialogues.gif` | Dialogues layout: click through every variant once |
+| `docs/media/layout-modal.gif` | Modal layout: open, backdrop off / on, close by clicking the backdrop |
 
 - [ ] Capture and crop every shot above (or crop / convert the human's captures).
 - [ ] Check every README image link resolves to a file.
@@ -26,6 +34,11 @@ Crop to the component or panel, matching the existing captures in `docs/media/`.
 - [ ] Update `RangeSlider` docs if in-world testing shows touch-drag works (or doesn't) on mobile.
 
 ## Commits (after the human says go)
+
+- [ ] `feat: add Tooltip with a shared hover-delay system`
+- [ ] `feat: add Dropdown, Carousel, Collapse / Accordion, Tabs, Stepper, ChoiceList and Backdrop`
+- [ ] `feat: add dialogue, modal and new component demos to the showcase`
+- [ ] Add the new screenshots to the README sections (Overlays and navigation, Dialogues, Modal) once captured
 
 - [ ] `refactor: rename MultiSelect to SegmentedControl`
 - [ ] `feat: add round, inset and capsule RangeSlider shapes`

@@ -34,6 +34,17 @@ Do **one** of these, depending on what the agent finds:
 - [ ] Check `ButtonHold` (Buttons panel): holding fills, releasing early drains at twice the speed, filling pulses once and bumps the counter; releasing off the button still drains.
 - [ ] Check both on a phone: taps work; tell the agent whether dragging a finger along a slider also moves it.
 
+## Test the new overlay components in-world
+
+- [ ] Run `npm run build` on Windows (the agent could only type-check; the SDK build needs the Windows esbuild binary).
+- [ ] **Tooltips:** each position shows after ~0.8 s of keeping still; sweeping across a button never pops one; `cursor` tooltip sits just above the pointer and vanishes as soon as you move. If it sits in the wrong spot (e.g. offset on a hi-DPI screen), tell the agent.
+- [ ] **Dropdowns:** Actions menu covers "I stay put" instead of pushing it; clicking another button, the 3D world or empty UI closes it; clicking a second dropdown's trigger swaps menus; the four direction menus are not covered by neighbouring buttons.
+- [ ] **Carousel:** auto-play, hover chevrons grow, dots jump, character select `<` / `>` slide and wrap.
+- [ ] **Accordion / Tabs / Stepper:** opening one FAQ item closes the other; tabs switch; Complete next / Reset update circles, lines and labels.
+- [ ] **Dialogues** (Layouts → Dialogues): click through all six; Auto advances on its own; Decline jumps to the narrator ending.
+- [ ] **Modal** (Layouts → Modal): backdrop dims the screen and closes the modal when clicked; toggling it off removes the dimming.
+- [ ] Phone: dropdown items, carousel controls, tabs and choice rows respond to taps.
+
 ## Review and ship
 
 - [ ] Review the uncommitted work (SegmentedControl rename, slider shapes, Checkbox, NumberInput, ButtonHold, README updates) and tell the agent to commit it.
