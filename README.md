@@ -6,7 +6,7 @@
 
 ## Human? Here, watch this
 
-[![Watch: building a UI with DUCK](docs/media/duck-round-timer.gif)](docs/media/duck-round-timer.mp4)
+[![Watch: building a UI with DUCK](docs/media/duck-overview.gif)](docs/media/duck-overview.mp4)
 
 **Good-looking Decentraland UI without hand-tuning flexbox.** DUCK gives you ready-made HUDs, buttons, progress bars, toasts and animations that look like Decentraland out of the box and re-skin with your own art. Point your AI agent at this repo and it can build the UI for you. The video above shows the whole pattern: add a layer, pick a zone, add components, animate.
 
@@ -858,7 +858,7 @@ Image-based close button, commonly used by a hideable layer.
 
 Press and hold to confirm. A bar fills the button while it's held and drains when released early (twice as fast by default); when it fills, the button pulses once and `onComplete` fires.
 
-![ButtonHold filling, draining and completing](docs/media/components/button-hold.gif)
+![ButtonHold filling, draining and completing](docs/media/button-hold.gif)
 
 **Minimum usage**
 
@@ -1925,6 +1925,8 @@ Full options for everything in this section: [docs/components.md](docs/component
 
 A hover tooltip. Put the `Tooltip` inside the element that triggers it, and point that element at it with `tooltip="<id>"`. It shows once the cursor has been **still** over the trigger for `delay` ms (800 by default), so moving the mouse across a button doesn't pop it early.
 
+![Tooltips above, below, left, right and at the cursor](docs/media/tooltips.gif)
+
 **Minimum usage**
 
 ```tsx
@@ -1965,6 +1967,10 @@ A hover tooltip. Put the `Tooltip` inside the element that triggers it, and poin
 
 A button that opens a menu over the layout (it never pushes the content below it down). Clicking anywhere else closes it.
 
+![Dropdown menu opening over the button below it](docs/media/dropdown.gif) ![Drop-up menu](docs/media/dropdown-up.gif)
+
+![Dropdown menus opening right, up, centred and left](docs/media/dropdown-sides.gif)
+
 **Minimum usage**
 
 ```tsx
@@ -2004,6 +2010,8 @@ Open / close from code with `openDropdown(id)`, `closeDropdown(id?)`, `toggleDro
 ### Carousel
 
 Slides that glide left and right. Each child is one slide and can hold any layout. Optional hover controls (the chevron grows as you hover each side), dots and auto-play, or drive it from your own buttons.
+
+![Carousel with hover controls, dots and auto-play](docs/media/carousel-1.gif) ![Character select driven by external buttons](docs/media/carousel-2.gif)
 
 **Minimum usage**
 
@@ -2049,6 +2057,8 @@ Slides that glide left and right. Each child is one slide and can hold any layou
 
 Expand / collapse sections. `Accordion` stacks them and keeps one open at a time.
 
+![Accordion and collapse sections opening and closing](docs/media/accordion.gif)
+
 **Minimum usage**
 
 ```tsx
@@ -2079,6 +2089,8 @@ Expand / collapse sections. `Accordion` stacks them and keeps one open at a time
 
 Tab buttons on top of a rounded content panel.
 
+![Switching between tabs](docs/media/tabs.gif)
+
 **Minimum usage**
 
 ```tsx
@@ -2107,6 +2119,8 @@ Tab buttons on top of a rounded content panel.
 ### Stepper
 
 Objective list or tutorial steps: numbered circles joined by a line, with completed steps highlighted.
+
+![Objective list completing steps](docs/media/stepper.gif)
 
 **Minimum usage**
 
@@ -2174,7 +2188,7 @@ The current list layout demonstrates a scoreboard or leaderboard built from reus
 
 A game HUD layout that combines round status and a timer.
 
-![Game status / round timer layout](docs/media/duck-round-timer.gif)
+![Game status / round timer layout](docs/media/duck-overview.gif)
 
 ### Match summary
 
@@ -2202,9 +2216,13 @@ Full-screen loading screen with progress and tips.
 
 ### Dialogues
 
-Bottom-of-screen dialogue box: speaker portrait on the left (`cols={2}`), text beside it, Continue at the bottom right. The demo plays a short conversation covering each variant: flipped (portrait right, for the other side of a conversation), auto-advancing (no button), confirm (Accept / Decline), choice (A / B / C rows via `ChoiceList`) and narrator (no portrait). Source: `src/exampleThemes/showcase/layers/layouts/demo.dialogues.layer.tsx`.
+![Dialogue box stepping through each variant](docs/media/layout-dialogues.gif)
+
+Bottom-of-screen dialogue box: speaker portrait on the left (`cols={3}`), text beside it, Continue at the bottom right. The demo plays a short conversation covering each variant: flipped (portrait right, for the other side of a conversation), auto-advancing (no button), confirm (Accept / Decline), choice (A / B / C rows via `ChoiceList`) and narrator (no portrait). Source: `src/exampleThemes/showcase/layers/layouts/demo.dialogues.layer.tsx`.
 
 ### Modal
+
+![Modal with a dimming backdrop](docs/media/layout-modal.gif)
 
 Title, body and footer actions over an optional dimming `Backdrop`. Clicking the backdrop closes it. Source: `src/exampleThemes/showcase/layers/layouts/demo.modal.layer.tsx`.
 
