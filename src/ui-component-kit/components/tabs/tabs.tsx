@@ -1,6 +1,6 @@
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
-import ReactEcs, { type PositionUnit, UiEntity } from '@dcl/sdk/react-ecs'
+import ReactEcs, { type PositionUnit, UiEntity, type UiTransformProps } from '@dcl/sdk/react-ecs'
 
 import { getTheme } from '../../styles'
 import { getColSelfTransform, type ColSpanInput } from '../../utils'
@@ -43,11 +43,20 @@ export type TabsProps = {
 	tabs           : TabItem[]
 	defaultTab?    : string
 	cols?          : ColSpanInput
-	/** Body height. Defaults to `'auto'` (grows with the active tab). */
+	/**
+	 * Body height. Defaults to `'auto'`: the body fits the active tab, or fills
+	 * the height the whole box is given through `uiTransform` (e.g. `flexGrow: 1`).
+	 */
 	height?        : PositionUnit | 'auto'
 	/** Panel + active tab fill. Defaults to `theme.colors.body` lightened a touch. */
 	backgroundColor?: Color4
 	onChange?      : (tabId: string) => void
+	/**
+	 * Merged onto the outer box, after the defaults. Use it to make the whole
+	 * box fill its parent (`flexGrow: 1`, `height: '100%'`), which a body
+	 * `height` alone cannot: the outer box otherwise fits its content.
+	 */
+	uiTransform?   : UiTransformProps
 }
 
 
@@ -58,6 +67,9 @@ export type TabsProps = {
  * it reads as one shape. The row is inset by the panel's corner radius so the
  * first tab never sits over the rounded corner.
  * Inactive tab bodies stay mounted under `display: 'none'`.
+ * Given a height through `uiTransform`, the body panel fills what the tab bar
+ * leaves, and the active tab's content box fills the panel, so content can
+ * `flexGrow` or centre itself vertically.
  */
 export function Tabs({
 	key,
@@ -68,6 +80,7 @@ export function Tabs({
 	height = 'auto',
 	backgroundColor,
 	onChange,
+	uiTransform,
 }: TabsProps) {
 	const theme  = getTheme()
 	const radius = theme.border.radiusDefault
@@ -82,7 +95,7 @@ export function Tabs({
 	return (
 		<UiEntity
 			key         = {key ?? `tabs_${id}`}
-			uiTransform = {{ flexDirection: 'column', width: '100%', flexShrink: 0, ...(col ?? {}) }}
+			uiTransform = {{ flexDirection: 'column', width: '100%', flexShrink: 0, ...(col ?? {}), ...uiTransform }}
 		>
 			<UiEntity
 				key         = "bar"
@@ -135,6 +148,8 @@ export function Tabs({
 				uiTransform = {{
 					width        : '100%',
 					height,
+					// Fill the outer box's spare height; none when it fits its content.
+					flexGrow     : height === 'auto' ? 1 : 0,
 					flexDirection: 'column',
 					alignItems   : 'stretch',
 					padding      : { top: 16, right: 18, bottom: 16, left: 18 },
@@ -145,7 +160,7 @@ export function Tabs({
 				{tabs.map((tab) => (
 					<UiEntity
 						key         = {`${id}_${tab.id}_content`}
-						uiTransform = {{ display: tab.id === active ? 'flex' : 'none', flexDirection: 'column', alignItems: 'stretch', width: '100%' }}
+						uiTransform = {{ display: tab.id === active ? 'flex' : 'none', flexDirection: 'column', alignItems: 'stretch', width: '100%', flexGrow: 1 }}
 					>
 						{tab.content() as ReactEcs.JSX.Element[]}
 					</UiEntity>

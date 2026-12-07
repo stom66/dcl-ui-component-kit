@@ -906,7 +906,18 @@ Tab buttons (top corners rounded) sitting on a rounded panel. The active tab sha
 ]} />
 ```
 
-Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`, `backgroundColor`, `cols`, `onChange`. Code: `getActiveTab(id)`, `setActiveTab(id, tabId)`.
+Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`, `backgroundColor`, `cols`, `onChange`, `uiTransform` (merged onto the outer box). Code: `getActiveTab(id)`, `setActiveTab(id, tabId)`.
+
+To fill the rest of a parent column instead of fitting the active tab, pass `uiTransform={{ flexGrow: 1 }}` and leave `height` unset. The body panel takes what the tab bar leaves, and each tab's content box fills the panel, so content can use `flexGrow` or `justifyContent: 'center'`:
+
+```tsx
+<Column height="75vh">
+	<H2 value="Inventory" />
+	<Tabs id="inventory" uiTransform={{ flexGrow: 1 }} tabs={[
+		{ id: 'items', label: 'Items', content: () => <Column flexGrow={1} justifyContent="center"><ItemGrid /></Column> },
+	]} />
+</Column>
+```
 
 ## Stepper
 

@@ -12,6 +12,16 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - New icons shift game-icon codepoints, so every icon release asks consumers to re-run `npx @stom66/dcl-ui-component-kit copy-assets`.
 - `npm test` fails when an icon in the maps does not resolve to a glyph.
 
+## Unreleased
+
+### Added
+
+- `Tabs` takes `uiTransform`, merged onto its outer box. With `uiTransform={{ flexGrow: 1 }}` (or a fixed height) the tabs fill their parent: the body panel takes the height the tab bar leaves, and the active tab's content box fills the panel. Before, the outer box always fit its content, and `height` set only the body panel, so a percent `height` resolved against nothing.
+
+### Changed
+
+- `Tabs`: when `height` is `'auto'` (the default) the body panel has `flexGrow: 1`, and every tab's content box has `flexGrow: 1`. A `Tabs` without a height of its own still fits its content, so existing layouts do not change.
+
 ## 0.6.2
 
 **New release: carousels, accordions, dialogue windows, dropdowns, drop-ups and drop-outs, modals, steppers, tabs and tooltips.**
