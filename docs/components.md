@@ -906,7 +906,7 @@ Tab buttons (top corners rounded) sitting on a rounded panel. The active tab sha
 ]} />
 ```
 
-Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`, `backgroundColor`, `cols`, `onChange`, `uiTransform` (merged onto the outer box). Code: `getActiveTab(id)`, `setActiveTab(id, tabId)`.
+Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`, `backgroundColor`, `cols`, `onChange`, `uiTransform` (merged onto the outer box), `tabHeight` (active tab height, default `44`; idle tabs, padding and icon scale with it), `fontSize` (label size). Raise `tabHeight` and `fontSize` for touch screens, where the default tabs are small targets. Code: `getActiveTab(id)`, `setActiveTab(id, tabId)`.
 
 To fill the rest of a parent column instead of fitting the active tab, pass `uiTransform={{ flexGrow: 1 }}` and leave `height` unset. The body panel takes what the tab bar leaves, and each tab's content box fills the panel, so content can use `flexGrow` or `justifyContent: 'center'`:
 

@@ -9,6 +9,9 @@ import { FontAwesome } from '../icons'
 import { Text } from '../text'
 
 
+/** Default height of the active tab; idle tabs are a little shorter. Every other tab size scales from it. */
+const DEFAULT_TAB_HEIGHT = 44
+
 const activeTabs = new Map<string, string>()
 const hoverState = new Map<string, boolean>()
 const changeHandlers = new Map<string, (tabId: string) => void>()
@@ -57,6 +60,14 @@ export type TabsProps = {
 	 * `height` alone cannot: the outer box otherwise fits its content.
 	 */
 	uiTransform?   : UiTransformProps
+	/**
+	 * Height of the active tab in virtual pixels. Defaults to `44`. Idle tabs,
+	 * the side padding and the icon scale with it. Raise it for touch screens,
+	 * where the default tabs are small targets.
+	 */
+	tabHeight?     : number
+	/** Tab label font size (theme base px). Defaults to the theme's default text size. */
+	fontSize?      : number
 }
 
 
@@ -81,12 +92,19 @@ export function Tabs({
 	backgroundColor,
 	onChange,
 	uiTransform,
+	tabHeight = DEFAULT_TAB_HEIGHT,
+	fontSize,
 }: TabsProps) {
 	const theme  = getTheme()
 	const radius = theme.border.radiusDefault
 	const panel  = backgroundColor ?? lighten(theme.colors.body, 0.08)
 	const idle   = darken(panel, 0.25)
 	const col    = getColSelfTransform(cols, undefined, undefined, 'none')
+	const scale  = tabHeight / DEFAULT_TAB_HEIGHT
+	const idleHeight = Math.round(40 * scale)
+	const padX   = Math.round(18 * scale)
+	const iconBox  = Math.round(20 * scale)
+	const iconSize = Math.round(16 * scale)
 
 	if (onChange) changeHandlers.set(id, onChange)
 	if (!activeTabs.has(id) && tabs.length > 0) activeTabs.set(id, defaultTab ?? tabs[0].id)
@@ -112,11 +130,11 @@ export function Tabs({
 						<UiEntity
 							key         = {hoverId}
 							uiTransform = {{
-								height        : isActive ? 44 : 40,
+								height        : isActive ? tabHeight : idleHeight,
 								flexShrink    : 0,
 								flexDirection : 'row',
 								alignItems    : 'center',
-								padding       : { right: 18, left: 18 },
+								padding       : { right: padX, left: padX },
 								margin        : { right: 4 },
 								borderRadius  : { topLeft: theme.border.radiusSmall, topRight: theme.border.radiusSmall, bottomLeft: 0, bottomRight: 0 },
 								pointerFilter : 'block',
@@ -128,11 +146,12 @@ export function Tabs({
 							onMouseUp    = {() => { if (!isMobile()) pick() }}
 						>
 							{tab.icon
-								? <UiEntity key="icon" uiTransform={{ width: 20, height: 20, margin: { right: 8 }, flexShrink: 0, pointerFilter: 'none' }}><FontAwesome icon={tab.icon} fontSize={16} fontColor={isActive ? theme.colors.primary : alpha(theme.colors.light, 0.75)} /></UiEntity>
+								? <UiEntity key="icon" uiTransform={{ width: iconBox, height: iconBox, margin: { right: Math.round(8 * scale) }, flexShrink: 0, pointerFilter: 'none' }}><FontAwesome icon={tab.icon} fontSize={iconSize} fontColor={isActive ? theme.colors.primary : alpha(theme.colors.light, 0.75)} /></UiEntity>
 								: null}
 							<Text
 								key           = "label"
 								value         = {tab.label}
+								fontSize      = {fontSize}
 								fontColor     = {isActive ? theme.colors.light : alpha(theme.colors.light, 0.75)}
 								width         = "auto"
 								alignSelf     = "center"

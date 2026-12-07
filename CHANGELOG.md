@@ -18,6 +18,8 @@ Icon names are part of the package's public API. That covers every name in `GAME
 
 - `Tabs` takes `uiTransform`, merged onto its outer box. With `uiTransform={{ flexGrow: 1 }}` (or a fixed height) the tabs fill their parent: the body panel takes the height the tab bar leaves, and the active tab's content box fills the panel. Before, the outer box always fit its content, and `height` set only the body panel, so a percent `height` resolved against nothing.
 
+- `Tabs` takes `tabHeight` (active tab height, default `44`) and `fontSize` (label size). Idle tabs, side padding and icons scale with `tabHeight`. The defaults keep today's sizes; the props are there to make tabs bigger touch targets on mobile.
+
 ### Changed
 
 - `Tabs`: when `height` is `'auto'` (the default) the body panel has `flexGrow: 1`, and every tab's content box has `flexGrow: 1`. A `Tabs` without a height of its own still fits its content, so existing layouts do not change.
