@@ -37,6 +37,7 @@ import { demoStepperLayer }                  from './components/demo.stepper.lay
 import { demoTabsLayer }                     from './components/demo.tabs.layer'
 import { demoTooltipsLayer }                 from './components/demo.tooltips.layer'
 import { infoLayer }                         from './info.layer'
+import { welcomeLayer }                      from './welcome.layer'
 
 import { demoHotbarsLayer }                  from './layouts/demo.hotbars.layer'
 import { demoListLayer }                     from './layouts/demo.list.layer'
@@ -116,6 +117,7 @@ export const layers: Layer[] = [
 	// Particle demos.
 	...PARTICLE_PANEL_LAYERS,
 
+	welcomeLayer,
 	infoLayer,
 	demoParticleMarkersLayer,
 	demoBeamsOverlayLayer,

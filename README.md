@@ -92,6 +92,14 @@ Prefer to do it yourself? **[docs/manual-install.md](docs/manual-install.md)**.
     - [ChoiceList](#choicelist)
     - [Backdrop](#backdrop)
   - [Particles](#particles)
+    - [Ambient](#ambient)
+    - [Bursts](#bursts)
+    - [Streams](#streams)
+    - [Beams](#beams)
+    - [Curves](#curves)
+    - [Smoke](#smoke)
+    - [Sprite sheets](#sprite-sheets)
+    - [Text and glyphs](#text-and-glyphs)
 - [Example layouts](#example-layouts)
   - [Scoreboard / leaderboard](#scoreboard--leaderboard)
   - [Game status / round timer](#game-status--round-timer)
@@ -2178,30 +2186,120 @@ return [
 
 ### Particles
 
-Screen-space UI particles: snow, fireworks, bursts, steered streams that fly out and curl into a target (coins into a wallet, XP into a bar), confetti, floating score text, and smoke. Add `particleHostLayer` to your layers, then call `UiParticles`.
+Screen-space UI particles: ambient snow and fireworks, bursts, streams that fly into a target, beams, over-life curves, smoke, sprite-sheet effects, and floating text. Add `particleHostLayer` to your layers, then call `UiParticles`.
+
+**Setup**
 
 ```tsx
 SetupUiComponentKit({ layers: [...layers, particleHostLayer, toastHostLayer] })
-
-UiParticles.snow({ duration: 6 })
-UiParticles.fireworks(5, 2)
-UiParticles.starburst(getScreenPoint(0.5, 0.85))
-UiParticles.steered({ from: getScreenPoint(0.24, 0.5), to: getScreenPoint(0.76, 0.5), aimDeg: -75, steer: 9 })
-UiParticles.popup('+50', getScreenPoint(0.5, 0.4))
-UiParticles.smoke(getScreenPoint(0.5, 0.7))
-UiParticles.confetti()
-UiParticles.effect(spriteSheets.explosion, getScreenPoint(0.5, 0.5))  // any sheet in spriteSheets
 ```
 
-Beams between two points at any angle, one entity each, with tapers and glow from the texture:
+Positions are virtual-canvas pixels; `getScreenPoint(x, y)` takes 0–1 fractions. Particles are off on mobile unless you call `particleHostLayer.setMobileEnabled(true)`. Every option: [docs/components.md#particles](docs/components.md#particles).
+
+#### Ambient
+
+Timed snowfall and screen-wide celebrations.
+
+[![Snow, blizzard, fireworks and confetti](docs/media/particles_ambient.gif)](docs/media/particles_ambient.mp4)
 
 ```tsx
-<UiBeam id="laser" from={getScreenPoint(0.2, 0.5)} to={getScreenPoint(0.8, 0.3)} style="laser" color={Color4.Red()} />
+UiParticles.snow({ duration: 6 })                                        // gentle snowfall
+UiParticles.snow({ duration: 4, rate: 60, size: { min: 10, max: 22 } }) // blizzard
+UiParticles.fireworks(5, 2)                                              // five shells over two seconds
+UiParticles.confetti()                                                   // two cannons from the bottom corners
+UiParticles.confetti(getScreenPoint(0.5, 1))                             // one cannon, bottom centre
 ```
 
-Styles `taper`, `laser`, `comet` and `lightning`; details in [docs/components.md#beams](docs/components.md#beams).
+#### Bursts
 
-Positions are virtual-canvas pixels; `getScreenPoint(x, y)` takes 0–1 fractions. Particles are off on mobile unless you call `particleHostLayer.setMobileEnabled(true)`. Options: [docs/components.md#particles](docs/components.md#particles).
+One-off bursts from a point, plus raw bursts for your own shapes.
+
+[![Starburst, explosion, firework and even ring](docs/media/particles_bursts.gif)](docs/media/particles_bursts.mp4)
+
+```tsx
+UiParticles.starburst(origin)   // cone up, rains down
+UiParticles.explosion(origin)   // 360° blast
+UiParticles.firework()          // rocket with a spark trail, then an even ring
+UiParticles.burst({ origin, count: 20, even: true, gravity: 0, drag: 2.5, uvs: atlasParticles.uv.starburst5 })
+```
+
+#### Streams
+
+Particles that travel from one point to another, for "collect" effects such as coins into a wallet or XP into a bar. Steered streams launch in a direction, then home in; path streams follow a fixed arc with a fixed flight time.
+
+```tsx
+UiParticles.steered({ from: origin, to: wallet, aimDeg: 45, onArrive: () => addCoin() })
+UiParticles.stream({ from: origin, to: wallet, duration: 0.85 })
+```
+
+#### Beams
+
+`UiBeam` draws a textured line between two points at any angle from a single UI entity. Tapers, caps and glow come from the texture: `taper`, `laser`, `comet` and an animated `lightning`. Draw it inside a full-screen layer to use screen pixels.
+
+[![Beam styles, widths, sweep, fan and one-shots](docs/media/particles_beams.gif)](docs/media/particles_beams.mp4)
+
+```tsx
+<UiBeam id="laser" from={origin} to={target} style="laser" thickness={32} color={Color4.Red()} />
+<UiBeam id="zap" from={origin} to={target} style="lightning" thickness={96} />
+<UiBeam id="core" from={origin} to={target} style="laser" thickness={14} />  // thinner white beam on top for a hot core
+```
+
+Details: [docs/components.md#beams](docs/components.md#beams).
+
+#### Curves
+
+Change size, colour, opacity, speed and spin over a particle's life: a constant, start and end with easing, keyframes, or a function.
+
+[![Keyframed size, rainbow colour, ease out, spin down and function curves](docs/media/particles_curves.gif)](docs/media/particles_curves.mp4)
+
+```tsx
+UiParticles.burst({
+	origin,
+	sizeOverLife   : [[0, 0], [0.5, 1], [0.8, 0.2], [1, 0]],
+	colorOverLife  : [[0, red], [0.33, yellow], [0.67, blue], [1, violet]],
+	speedOverLife  : { start: 1, end: 0, easing: 'easeOutQuad' },
+	spinOverLife   : { start: 6, end: 0 },
+	opacityOverLife: (t) => 1 - t * t,
+})
+```
+
+#### Smoke
+
+Puffs and plumes using the `smoke` sprite, or an icon-font cloud glyph.
+
+[![Smoke puff, plume and glyph puff](docs/media/particles_smoke.gif)](docs/media/particles_smoke.mp4)
+
+```tsx
+UiParticles.smoke(origin)                                 // one puff
+UiParticles.smoke(origin, { duration: 4 })                // plume
+UiParticles.smoke(origin, { gameIcon: 'fluffy-cloud' })   // glyph clouds
+```
+
+#### Sprite sheets
+
+Particles that play an animated sheet from `spriteSheets`: one-shot effects, or bursts where every particle plays or loops a sheet.
+
+[![Explosion, impact, energy, ground blast, debris, feathers, dust, stomp and splat](docs/media/particles_spriteSheets.gif)](docs/media/particles_spriteSheets.mp4)
+
+```tsx
+UiParticles.effect(spriteSheets.explosionAerial, origin, { size: 320 })   // plays once
+UiParticles.debris(origin)                                                // tumbling rubble
+UiParticles.feathers(origin)                                              // fluttering feathers
+UiParticles.burst({ origin, count: 6, sheet: spriteSheets.dustPuff, sizeOverLife: 1 })
+```
+
+#### Text and glyphs
+
+Floating score text, bonus call-outs and icon glyphs.
+
+[![Pop-up, stacked pop-up, spit out, fly-through and rising glyphs](docs/media/particles_text_glyphs.gif)](docs/media/particles_text_glyphs.mp4)
+
+```tsx
+UiParticles.popup('+50', origin)                          // pops in, rises, fades
+UiParticles.spit('+10', origin)                           // shoots up, hangs, drops off the screen
+UiParticles.flyby('STRIKE!', getScreenCenter(), { from: 'left' })  // flies in, pulses, holds, zooms off
+UiParticles.text({ origin, gameIcon: 'hearts', vy: -200, swayAmp: 30 })
+```
 
 <sub>[↑ Back to contents](#contents)</sub>
 

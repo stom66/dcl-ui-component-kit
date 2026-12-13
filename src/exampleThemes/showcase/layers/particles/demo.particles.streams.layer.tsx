@@ -77,8 +77,6 @@ export class DemoParticlesStreamsLayer extends ParticleDemoLayer {
 			intro      : 'Particles that travel from the Origin to the Target. Steered streams launch the way the Origin arrow points, then home in; pressing a button picks a new direction. Path arc follows a fixed curve.',
 			markers    : 'targets',
 			aimArrow   : true,
-			// Opens on load as the showcase's default panel.
-			startHidden: false,
 		})
 	}
 

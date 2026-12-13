@@ -56,13 +56,13 @@ export const demoComponentsNavLayer = new DemoSidebarLayer('demo-nav-components'
 	{ id: 'btn_demo_buttons',     label: 'Buttons',     icon: 'handPointer',       layer: demoButtonsLayer },
 	{ id: 'btn_demo_carousel',    label: 'Carousel',    icon: 'image',             layer: demoCarouselLayer },
 	{ id: 'btn_demo_color_picker', label: 'Color Picker', icon: 'palette',           layer: demoColorPickerLayer },
+	{ id: 'btn_demo_layout',      label: 'Cols / Rows', icon: 'bars',              layer: demoLayoutLayer },
 	{ id: 'btn_demo_dropdowns',   label: 'Dropdowns',   icon: 'caretDown',         layer: demoDropdownsLayer },
 	{ id: 'btn_demo_grids',       label: 'Grids',       icon: 'cubes',             layer: demoGridsLayer },
 	{ id: 'btn_demo_icons',       label: 'Icons',       icon: 'star',              layer: demoIconsLayer },
 	{ id: 'btn_demo_inputs',      label: 'Inputs',      icon: 'sliders',           layer: demoInputsLayer },
-	{ id: 'btn_demo_sprite_icon', label: 'Sprite Icon', icon: 'play',              layer: demoSpriteIconLayer },
-	{ id: 'btn_demo_layout',      label: 'Cols / Rows', icon: 'bars',              layer: demoLayoutLayer },
 	{ id: 'btn_demo_progress',    label: 'Progress',    icon: 'hourglassHalf',     layer: demoProgressLayer },
+	{ id: 'btn_demo_sprite_icon', label: 'Sprite Icon', icon: 'play',              layer: demoSpriteIconLayer },
 	{ id: 'btn_demo_stepper',     label: 'Stepper',     icon: 'clipboardCheck',    layer: demoStepperLayer },
 	{ id: 'btn_demo_tabs',        label: 'Tabs',        icon: 'folder',            layer: demoTabsLayer },
 	{ id: 'btn_demo_text',        label: 'Text',        icon: 'pencil',            layer: demoTextLayer },
@@ -72,26 +72,26 @@ export const demoComponentsNavLayer = new DemoSidebarLayer('demo-nav-components'
 
 /** Layouts sidebar — full example screens built from several components. */
 export const demoLayoutsNavLayer = new DemoSidebarLayer('demo-nav-layouts', [
-	{ id: 'btn_demo_timers',         label: 'Timers',          icon: 'stopwatch',     layer: demoTimersLayer },
-	{ id: 'btn_demo_list',           label: 'Scoreboard',      icon: 'listUl',        layer: demoListLayer },
-	{ id: 'btn_demo_match_summary',  label: 'Match Summary',   icon: 'trophy',        layer: demoMatchSummaryLayer },
-	{ id: 'btn_demo_settings_menu',  label: 'Settings Menu',   icon: 'gear',          layer: demoSettingsMenuLayer },
+	{ id: 'btn_demo_dialogues',      label: 'Dialogues',       icon: 'comments',      layer: demoDialoguesLayer },
 	{ id: 'btn_demo_hotbars',        label: 'Hotbars / Abilities', icon: 'gamepad',   layer: demoHotbarsLayer },
 	{ id: 'btn_demo_loading_screen', label: 'Loading Screen',  icon: 'hourglass',     layer: demoLoadingScreenLayer },
-	{ id: 'btn_demo_dialogues',      label: 'Dialogues',       icon: 'comments',      layer: demoDialoguesLayer },
+	{ id: 'btn_demo_match_summary',  label: 'Match Summary',   icon: 'trophy',        layer: demoMatchSummaryLayer },
 	{ id: 'btn_demo_modal',          label: 'Modal',           icon: 'message',       layer: demoModalLayer },
+	{ id: 'btn_demo_list',           label: 'Scoreboard',      icon: 'listUl',        layer: demoListLayer },
+	{ id: 'btn_demo_settings_menu',  label: 'Settings Menu',   icon: 'gear',          layer: demoSettingsMenuLayer },
+	{ id: 'btn_demo_timers',         label: 'Timers',          icon: 'stopwatch',     layer: demoTimersLayer },
 ])
 
 /** Particles sidebar: one panel per group of UI particle presets. */
 export const demoParticlesNavLayer = new DemoSidebarLayer('demo-nav-particles', [
 	{ id: 'btn_demo_particles_ambient', label: 'Ambient',         icon: 'snowflake',         layer: demoParticlesAmbientLayer },
-	{ id: 'btn_demo_particles_bursts',  label: 'Bursts',          icon: 'burst',             layer: demoParticlesBurstsLayer },
-	{ id: 'btn_demo_particles_streams', label: 'Streams',         icon: 'crosshairs',        layer: demoParticlesStreamsLayer },
 	{ id: 'btn_demo_particles_beams',   label: 'Beams',           icon: 'bolt',              layer: demoParticlesBeamsLayer },
-	{ id: 'btn_demo_particles_effects', label: 'Sprite sheets',   icon: 'video',             layer: demoParticlesEffectsLayer },
+	{ id: 'btn_demo_particles_bursts',  label: 'Bursts',          icon: 'burst',             layer: demoParticlesBurstsLayer },
 	{ id: 'btn_demo_particles_curves',  label: 'Curves',          icon: 'sliders',           layer: demoParticlesCurvesLayer },
-	{ id: 'btn_demo_particles_text',    label: 'Text and glyphs', icon: 'comment',           layer: demoParticlesTextLayer },
 	{ id: 'btn_demo_particles_smoke',   label: 'Smoke',           icon: 'cloud',             layer: demoParticlesSmokeLayer },
+	{ id: 'btn_demo_particles_effects', label: 'Sprite sheets',   icon: 'video',             layer: demoParticlesEffectsLayer },
+	{ id: 'btn_demo_particles_streams', label: 'Streams',         icon: 'crosshairs',        layer: demoParticlesStreamsLayer },
+	{ id: 'btn_demo_particles_text',    label: 'Text and glyphs', icon: 'comment',           layer: demoParticlesTextLayer },
 ])
 
 /**

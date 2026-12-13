@@ -12,11 +12,11 @@ import { demoParticlesTextLayer } from './demo.particles.text.layer'
 /** Particle demo panels (opened from the Particles sidebar), in sidebar order. */
 export const PARTICLE_PANEL_LAYERS: ParticleDemoLayer[] = [
 	demoParticlesAmbientLayer,
-	demoParticlesBurstsLayer,
-	demoParticlesStreamsLayer,
 	demoParticlesBeamsLayer,
-	demoParticlesEffectsLayer,
+	demoParticlesBurstsLayer,
 	demoParticlesCurvesLayer,
-	demoParticlesTextLayer,
 	demoParticlesSmokeLayer,
+	demoParticlesEffectsLayer,
+	demoParticlesStreamsLayer,
+	demoParticlesTextLayer,
 ]
