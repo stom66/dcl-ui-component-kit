@@ -12,7 +12,11 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - New icons shift game-icon codepoints, so every icon release asks consumers to re-run `npx @stom66/dcl-ui-component-kit copy-assets`.
 - `npm test` fails when an icon in the maps does not resolve to a glyph.
 
-## Unreleased
+## 0.7.0
+
+**New release: UI particles, beams and animated effect sprite sheets.**
+
+Run `npx @stom66/dcl-ui-component-kit copy-assets` after upgrading: this release adds the particle atlas, 17 effect sprite sheets and the beam textures.
 
 ### Added
 
@@ -21,9 +25,9 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - Effect sprite sheets: 17 animated sheets (explosions, impact, splat, energy burst, dust bursts and shockwaves, stomps, tumbling debris, feathers) as `atlasSprites*` and a shared `spriteSheets` catalogue with names, frame counts, loop flags and fps. Sources live in `duck-particles.af`.
 - UI particles: steered particles now live until they reach the target and shrink out on the final approach; previously they could shrink to nothing mid-flight when launched away from a distant target.
 - UI particles: sprite-sheet animation (`sheet` / `sheetChoices`, loop or play once over the lifetime) and over-life curves (`sizeOverLife`, `opacityOverLife`, `colorOverLife`, `speedOverLife`, `spinOverLife`) taking constants, start/end with easing, keyframes or functions. New presets `effect`, `debris`, `feathers`.
-- UI particles: text presets `UiParticles.spit` (scales in as it shoots up, arcs over and falls off the screen) and `UiParticles.flyby` (flies in from one side, pulses and holds, then shrinks and zooms off the other side). Single and text particles gain offset curves (`xOverLife` / `yOverLife`) for scripted moves, and text particles now honour `sizeOverLife`, `opacityOverLife` and `colorOverLife`. Showcase buttons in Text and glyphs.
+- UI particles: text presets `UiParticles.spit` (scales in as it shoots up, hangs at the top, then drops off the screen; separate rise and fall timing and easing) and `UiParticles.flyby` (flies in from one side, pulses and holds, then shrinks and zooms off the other side). Single and text particles gain offset curves (`xOverLife` / `yOverLife`) for scripted moves, and text particles now honour `sizeOverLife`, `opacityOverLife` and `colorOverLife`. Showcase buttons in Text and glyphs.
 - `UiBeam`: a textured line between two points at any angle from one UI entity, using an affine UV quad over the line's bounding box (`computeBeamGeometry`). Stock white styles `taper`, `laser`, `comet` and animated `lightning` (`BEAM_STYLES`, textures from `npm run generate-beam-textures`); custom `src` / `frames`, `reverse`, `opacity`. Showcase: Particles → Beams (Continuous: style buttons, Stop, a labelled width segmented control, Sweep and Fan toggles; One-shots: lightning zap and laser shot between the Origin and Target rings). Run `copy-assets` after upgrading.
-- Showcase: Sprite Icon demo redesigned as a named gallery of every effect sheet (click to fire it as a particle, plus explosion and impact effect buttons); Particles is now its own showcase category (Ambient, Bursts, Streams, Sprite sheets, Curves, Text and glyphs, Smoke), where Streams fly gold stars between Origin and Target rings in a clear strip at the bottom of the panel, with an arrow on the Origin showing the launch direction (re-aimed on each button press) and the other effect panels fire from an Origin ring inside the panel; a Welcome panel opens on load (what DUCK is, the menu, and a GitHub link); sidebars are alphabetical; the Info panel starts hidden; horizontal stepper in the Stepper demo.
+- Showcase: Sprite Icon demo redesigned as a gallery of every effect sheet in Explosions / Dust / Debris groups (click a sheet to fire it as a particle); Particles is now its own showcase category (Ambient, Bursts, Streams, Sprite sheets, Curves, Text and glyphs, Smoke), where Streams fly gold stars between Origin and Target rings in a clear strip at the bottom of the panel, with an arrow on the Origin showing the launch direction (re-aimed on each button press) and the other effect panels fire from an Origin ring inside the panel; a Welcome panel opens on load (what DUCK is, the menu, and a GitHub link); sidebars are alphabetical; the Info panel starts hidden; horizontal stepper in the Stepper demo.
 
 ## 0.6.2
 
