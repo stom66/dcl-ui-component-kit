@@ -11,12 +11,14 @@ export const PANEL_VW      = 50
 const MARKER_Y             = 0.5
 
 /**
- * `targets` panels fill the Default zone's height (50vh, centred), so their
- * bottom edge sits at 75% of the screen. The Origin and Target rings sit in
- * an empty strip of this height at the bottom of the body, at its outer edges.
+ * `targets` panels have a fixed height (vh, centred on screen) so their bottom
+ * edge is known. The Origin and Target rings sit in an empty strip at the
+ * bottom of the body, at its outer edges. A layer's height replaces the
+ * zone's, so this is a share of the whole screen.
  */
-const TARGETS_BOTTOM_Y     = 0.75
-export const TARGETS_STAGE_PX = 150
+const TARGETS_PANEL_VH     = 60
+const TARGETS_BOTTOM_Y     = 0.5 + TARGETS_PANEL_VH / 200
+export const TARGETS_STAGE_PX = 136
 const BODY_PAD_X           = 16
 const BODY_PAD_BOTTOM      = 16
 
@@ -68,10 +70,27 @@ export function getPanelOrigin(): Vec2 {
 }
 
 
-// MARK: randomAim
-/** Random launch direction in degrees, so each steered stream curls differently. */
-export function randomAim(): number {
-	return Math.random() * 360 - 180
+/** Launch direction shown by the Origin arrow, in degrees (`0` = up, clockwise). Starts up and to the right. */
+let streamAim     = 45
+let streamAimUsed = false
+
+
+// MARK: getStreamAim
+/** Current launch direction, as drawn by the arrow on the Origin ring. */
+export function getStreamAim(): number {
+	return streamAim
+}
+
+
+// MARK: rerollStreamAim
+/**
+ * Demo behaviour for the Streams buttons: on mouse down, point the arrow a new
+ * random way (except on the very first press, which keeps the starting
+ * up-and-right aim), so the stream fired on mouse up goes where the arrow shows.
+ */
+export function rerollStreamAim(): void {
+	if (streamAimUsed) streamAim = Math.random() * 360 - 180
+	streamAimUsed = true
 }
 
 
@@ -97,14 +116,15 @@ export function iconLabel(
 // MARK: particleButton
 /** Full-height trigger button with a game icon and label. */
 export function particleButton(
-	id      : string,
-	icon    : string,
-	label   : string,
-	callback: () => void,
-	color?  : Color4,
+	id          : string,
+	icon        : string,
+	label       : string,
+	callback    : () => void,
+	color?      : Color4,
+	onMouseDown?: () => void,
 ) {
 	return (
-		<ButtonText key={id} id={`btn_particles_${id}`} cols="auto" height={BUTTON_HEIGHT} backgroundColor={color} callback={callback}>
+		<ButtonText key={id} id={`btn_particles_${id}`} cols="auto" height={BUTTON_HEIGHT} backgroundColor={color} callback={callback} onMouseDown={onMouseDown}>
 			{iconLabel(icon, label)}
 		</ButtonText>
 	)
@@ -123,6 +143,8 @@ export type ParticleDemoOptions = {
 	title       : string
 	intro       : string
 	markers     : ParticleMarkers
+	/** Draw an arrow on the Origin ring showing `getStreamAim()`. */
+	aimArrow?   : boolean
 	startHidden?: boolean
 }
 
@@ -135,6 +157,7 @@ export type ParticleDemoOptions = {
  */
 export abstract class ParticleDemoLayer extends Layer {
 	readonly markers      : ParticleMarkers
+	readonly aimArrow     : boolean
 	private readonly title: string
 	private readonly intro: string
 
@@ -145,11 +168,12 @@ export abstract class ParticleDemoLayer extends Layer {
 			canBeHidden    : true,
 			startHidden    : opts.startHidden ?? true,
 			showCloseButton: true,
-			uiTransform    : { width: `${PANEL_VW}vw`, height: opts.markers === 'targets' ? '100%' : 'auto', flexDirection: 'row', alignItems: 'stretch' },
+			uiTransform    : { width: `${PANEL_VW}vw`, height: opts.markers === 'targets' ? `${TARGETS_PANEL_VH}vh` : 'auto', flexDirection: 'row', alignItems: 'stretch' },
 		})
-		this.markers = opts.markers
-		this.title   = opts.title
-		this.intro   = opts.intro
+		this.markers  = opts.markers
+		this.aimArrow = opts.aimArrow ?? false
+		this.title    = opts.title
+		this.intro    = opts.intro
 	}
 
 

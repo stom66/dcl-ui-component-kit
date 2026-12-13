@@ -1,16 +1,15 @@
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 
-import { Background, ButtonText, Code, Column, getScreenPoint, getTheme, H2, Label, Layer, playOnce, Row, setPlaying, SpriteIcon, type SpriteSheet, type SpriteSheetName, spriteSheets, Text, UiParticles, ZoneType } from '../../../../ui-component-kit'
+import { Background, Column, getScreenPoint, getTheme, H2, Label, Layer, playOnce, Row, SegmentedControl, setPlaying, SpriteIcon, type SpriteSheet, type SpriteSheetName, spriteSheets, Text, UiParticles, ZoneType } from '../../../../ui-component-kit'
 
-import { BUTTON_HEIGHT, iconLabel } from '../particles/demo.particles.shared'
+import { BUTTON_HEIGHT } from '../particles/demo.particles.shared'
 
 
 /** Gallery tile and sprite sizes, in px. */
 const TILE_WIDTH    = 132
 const TILE_SPRITE   = 104
 const TILE_LABEL    = 40
-const TILES_PER_ROW = 6
 
 /** Playback-option demo sprite size, in px. */
 const OPTION_SIZE  = 96
@@ -27,18 +26,24 @@ const ID = {
 	clickOnce: 'demo-sprite-click-once',
 } as const
 
-const GALLERY = Object.keys(spriteSheets) as SpriteSheetName[]
+/** Gallery groups shown one at a time (each fits one row); sheets are grouped by `category`. */
+const GROUPS = [
+	{ value: 'explosions', label: 'Explosions', categories: ['explosion', 'burst'] },
+	{ value: 'dust',       label: 'Dust',       categories: ['dust'] },
+	{ value: 'debris',     label: 'Debris',     categories: ['debris', 'flutter'] },
+]
+
+const SHEET_NAMES = Object.keys(spriteSheets) as SpriteSheetName[]
+
+/** Gallery group currently shown. */
+let galleryGroup = GROUPS[0].value
 
 
-// MARK: chunk
-/** Splits `items` into rows of `size`. */
-function chunk<T>(
-	items: T[],
-	size : number,
-): T[][] {
-	const rows: T[][] = []
-	for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size))
-	return rows
+// MARK: groupSheets
+/** Sheet names in the gallery group `value`. */
+function groupSheets(value: string): SpriteSheetName[] {
+	const group = GROUPS.find((g) => g.value === value) ?? GROUPS[0]
+	return SHEET_NAMES.filter((name) => group.categories.includes((spriteSheets[name] as SpriteSheet).category ?? ''))
 }
 
 
@@ -110,12 +115,13 @@ function galleryTile(name: SpriteSheetName) {
 
 
 // MARK: optionCell
-/** A playback-option example: sprite on a chip, code underneath. */
+/** A playback-option example: sprite on a chip, a short caption underneath. */
 function optionCell(
-	key   : string,
-	sprite: ReactEcs.JSX.Element,
-	code  : string,
+	key    : string,
+	sprite : ReactEcs.JSX.Element,
+	caption: string,
 ) {
+	const theme = getTheme()
 	return (
 		<Column key={key} cols={3} alignItems="center" spacing={6}>
 			<UiEntity
@@ -125,7 +131,7 @@ function optionCell(
 			>
 				{sprite}
 			</UiEntity>
-			<Code key={`${key}_code`} value={code} />
+			<UiEntity key={`${key}_caption`} uiTransform={{ width: '100%', height: 22 }} uiText={{ value: caption, fontSize: theme.typography.size.small, color: theme.colors.light, textAlign: 'middle-center' }} />
 		</Column>
 	)
 }
@@ -155,7 +161,6 @@ export class DemoSpriteIconLayer extends Layer {
 	// MARK: body
 	protected body() {
 		const theme = getTheme()
-		const rows  = chunk(GALLERY, TILES_PER_ROW)
 
 		return [
 			<Background key="chrome" />,
@@ -168,47 +173,37 @@ export class DemoSpriteIconLayer extends Layer {
 				padding        = {{ top: 12, right: 20, bottom: 16, left: 20 }}
 			>
 				<H2 key="title" value="Sprite Icon" />
-				<Text key="intro" value="Animated sprite sheets. Every sheet below lives in spriteSheets and also drives UI particles: click one to fire it." />
+				<Text key="intro" value="Animated sprite sheets from spriteSheets. They also drive UI particles: click a sheet to fire it." />
 
-				<Label key="hdr_gallery" cols={12} value="Effect sheets  ·  spriteSheets.<name>" margin={{ top: 6, bottom: 4 }} />
-				{rows.map((row, i) => (
-					<Row key={`gallery_row_${i}`} justifyContent="flex-start" alignItems="flex-start" spacing={0}>
-						{row.map(galleryTile)}
-					</Row>
-				))}
-				<Code key="gallery_code" value={`<SpriteIcon id="boom" atlas={spriteSheets.explosion.atlas} fps={spriteSheets.explosion.fps} limit={spriteSheets.explosion.frames} />
-UiParticles.effect(spriteSheets.explosion, origin)`} />
-
-				<Label key="hdr_effects" cols={12} value="As particles  ·  UiParticles.effect(sheet, origin)" margin={{ top: 10, bottom: 4 }} />
-				<Row key="row_effects">
-					<ButtonText key="btn_boom"   id="btn_sprite_effect_boom"   cols="auto" height={BUTTON_HEIGHT} callback={() => { UiParticles.effect(spriteSheets.explosionAerial, getScreenPoint(0.3 + Math.random() * 0.4, 0.4 + Math.random() * 0.2)) }}>{iconLabel('mushroom-cloud', 'Explosion sheet')}</ButtonText>
-					<ButtonText key="btn_impact" id="btn_sprite_effect_impact" cols="auto" height={BUTTON_HEIGHT} callback={() => { UiParticles.effect(spriteSheets.impact, getScreenPoint(0.3 + Math.random() * 0.4, 0.4 + Math.random() * 0.2), { size: 320 }) }}>{iconLabel('punch-blast', 'Impact')}</ButtonText>
+				<SegmentedControl
+					key             = "gallery_group"
+					id              = "demo_sprite_gallery_group"
+					width           = "100%"
+					height          = {BUTTON_HEIGHT}
+					backgroundColor = {theme.colors.dark}
+					value           = {galleryGroup}
+					options         = {GROUPS.map((g) => ({ value: g.value, label: g.label }))}
+					onSelect        = {(value) => { galleryGroup = String(value) }}
+				/>
+				<Row key="gallery_row" justifyContent="flex-start" alignItems="flex-start" spacing={0}>
+					{groupSheets(galleryGroup).map(galleryTile)}
 				</Row>
 
-				<Label key="hdr_options" cols={12} value="Playback: window, ping-pong, pause between loops, hover and click" margin={{ top: 10, bottom: 4 }} />
+				<Label key="hdr_options" cols={12} value="Playback options" margin={{ top: 6, bottom: 4 }} />
 				<Row key="options" justifyContent="flex-start" alignItems="flex-start" spacing={0}>
 					{optionCell('opt_pingpong', (
 						<SpriteIcon key="sprite_pingpong" id={ID.pingpong} atlas={spriteSheets.explosion.atlas} fps={24} offset={6} limit={18} pingPong width={OPTION_SIZE} height={OPTION_SIZE} />
-					), `offset   = {6}
-limit    = {18}
-pingPong`)}
+					), 'Window + ping-pong')}
 					{optionCell('opt_interval', (
 						<SpriteIcon key="sprite_interval" id={ID.interval} atlas={spriteSheets.impact.atlas} fps={40} limit={spriteSheets.impact.frames} loopInterval={1.5} width={OPTION_SIZE} height={OPTION_SIZE} />
-					), `loopInterval = {1.5}`)}
+					), 'Pause between loops')}
 					{optionCell('opt_hover', (
 						<SpriteIcon key="sprite_hover" id={ID.hoverLoop} atlas={spriteSheets.debrisBeam.atlas} fps={29} playing={true} width={OPTION_SIZE} height={OPTION_SIZE} onMouseEnter={() => setPlaying(ID.hoverLoop, false)} onMouseLeave={() => setPlaying(ID.hoverLoop, true)} />
-					), `onMouseEnter = {() =>
-  setPlaying(id, false)}
-onMouseLeave = {() =>
-  setPlaying(id, true)}`)}
+					), 'Hover to pause')}
 					{optionCell('opt_click', (
 						<SpriteIcon key="sprite_click" id={ID.clickOnce} atlas={spriteSheets.splat.atlas} fps={30} playing={false} looping={false} width={OPTION_SIZE} height={OPTION_SIZE} onMouseDown={() => playOnce(ID.clickOnce)} />
-					), `playing     = {false}
-looping     = {false}
-onMouseDown = {() =>
-  playOnce(id)}`)}
+					), 'Click to play once')}
 				</Row>
-				<Text key="footnote" value="Sheets play left to right, top to bottom. Sources: assets/images/ui-component-kit/src/duck-particles.af." fontSize={theme.typography.size.small} />
 			</Column>,
 		]
 	}

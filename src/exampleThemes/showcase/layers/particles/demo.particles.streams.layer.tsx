@@ -1,9 +1,9 @@
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs from '@dcl/sdk/react-ecs'
 
-import { atlasParticles, Code, getTheme, Row, UiParticles } from '../../../../ui-component-kit'
+import { atlasParticles, getTheme, Row, UiParticles } from '../../../../ui-component-kit'
 
-import { getOrigin, getTarget, ParticleDemoLayer, particleButton, randomAim, TARGET_COLOR } from './demo.particles.shared'
+import { getOrigin, getTarget, getStreamAim, ParticleDemoLayer, particleButton, rerollStreamAim, TARGET_COLOR } from './demo.particles.shared'
 
 
 /** Gold stars read clearly against any background, so every stream uses them. */
@@ -35,21 +35,21 @@ function pulseTarget() {
 // MARK: steerToTarget
 /** Steered stream from the origin to the target, launched in a random direction. */
 function steerToTarget() {
-	UiParticles.steered({ ...GOLD_STARS, from: getOrigin(), to: getTarget(), aimDeg: randomAim() })
+	UiParticles.steered({ ...GOLD_STARS, from: getOrigin(), to: getTarget(), aimDeg: getStreamAim() })
 }
 
 
 // MARK: steerAndPop
 /** Steered stream from the origin that pops on the target as each particle lands. */
 function steerAndPop() {
-	UiParticles.steered({ ...GOLD_STARS, from: getOrigin(), to: getTarget(), aimDeg: randomAim(), onArrive: pulseTarget })
+	UiParticles.steered({ ...GOLD_STARS, from: getOrigin(), to: getTarget(), aimDeg: getStreamAim(), onArrive: pulseTarget })
 }
 
 
 // MARK: steerSwarm
 /** Three steered streams fired from the origin in different directions, all landing on the target. */
 function steerSwarm() {
-	const base = randomAim()
+	const base = getStreamAim()
 
 	for (const offset of [-120, 0, 120]) {
 		UiParticles.steered({
@@ -74,8 +74,9 @@ export class DemoParticlesStreamsLayer extends ParticleDemoLayer {
 		super({
 			id         : 'demo-particles-streams',
 			title      : 'Streams',
-			intro      : 'Particles that travel from the Origin to the Target. Steered streams launch in a random direction, then home in; Path arc follows a fixed curve.',
+			intro      : 'Particles that travel from the Origin to the Target. Steered streams launch the way the Origin arrow points, then home in; pressing a button picks a new direction. Path arc follows a fixed curve.',
 			markers    : 'targets',
+			aimArrow   : true,
 			// Opens on load as the showcase's default panel.
 			startHidden: false,
 		})
@@ -88,13 +89,11 @@ export class DemoParticlesStreamsLayer extends ParticleDemoLayer {
 
 		return [
 			<Row key="row_streams">
-				{particleButton('steered', 'target-arrows', 'Steered',     steerToTarget, theme.colors.primary)}
-				{particleButton('corner',  'flying-target', 'Steer + pop', steerAndPop,   theme.colors.primary)}
-				{particleButton('swarm',   'missile-swarm', 'Swarm',       steerSwarm,    theme.colors.primary)}
+				{particleButton('steered', 'target-arrows', 'Steered',     steerToTarget, theme.colors.primary, rerollStreamAim)}
+				{particleButton('corner',  'flying-target', 'Steer + pop', steerAndPop,   theme.colors.primary, rerollStreamAim)}
+				{particleButton('swarm',   'missile-swarm', 'Swarm',       steerSwarm,    theme.colors.primary, rerollStreamAim)}
 				{particleButton('stream',  'boomerang',     'Path arc',    () => { UiParticles.stream({ ...GOLD_STARS, from: getOrigin(), to: getTarget() }) })}
 			</Row>,
-			<Code key="code" value={`UiParticles.steered({ from, to, aimDeg, onArrive })  // lives until it arrives
-UiParticles.stream({ from, to, duration })          // fixed-time arc`} />,
 		]
 	}
 }
