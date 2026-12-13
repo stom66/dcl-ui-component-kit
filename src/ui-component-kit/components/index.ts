@@ -74,12 +74,24 @@ export { IconCharacter }          from './icons'
 export { IconNumber }             from './icons'
 export { IconString }             from './icons'
 export { IconSymbol }             from './icons'
-export { resolveSpriteLocalFrame, spriteCycleFrameCount, spriteFrameToUvCell, SpriteIcon } from './icons'
+export { resolveSpriteLocalFrame, spriteCycleFrameCount, spriteFrameToUvCell, getSpriteFrameUvs, SpriteIcon } from './icons'
+
+
+// Beams
+export { BEAM_FULL_UV_RECT, BEAM_STYLES, computeBeamGeometry, UiBeam } from './beams'
+export type { BeamGeometry, BeamStyle, BeamStyleDef, BeamUvRect, UiBeamProps } from './beams'
 
 
 // Layers
 export { Layer }                  from './layers'
 export type { LayerOptions }      from './layers'
+
+
+// Particles
+export { emitConfetti, emitDebris, emitEffect, emitExplosion, emitFeathers, emitFirework, emitFireworks, emitSmoke, emitSnow, emitStarburst, emitSteered, emitStream, emitText, emitTextFlyby, emitTextPopup, emitTextSpit, getScreenCenter, getScreenPoint, PARTICLE_COLORS_PARTY, PARTICLE_COLORS_SMOKE, PARTICLE_POOL_SIZE, PARTICLE_SHEETS_DEBRIS, PARTICLE_TEXT_BOX_WIDTH, PARTICLE_TEXT_POOL_SIZE, PARTICLE_UVS_CONFETTI, PARTICLE_UVS_SPARKLE, particleHostLayer, ParticleHostLayer, ParticleSim, resolveParticleGlyph, UiParticles } from './particles'
+export type { ConfettiOpts, EffectOpts, ParticleExpireAction, ParticleHostLayerOptions, ParticleLifeCurve, ParticleLifeCurves, ParticleLook, ParticleMotionMode, ParticleOffsetCurves, ParticleRange, ParticleSheet, ParticleState, ParticleTrailOpts, SmokeOpts, SnowOpts, SpawnBurstOpts, SpawnParticleOpts, SpawnSteeredOpts, SpawnStreamOpts, SpawnTextOpts, TextFlybyOpts, TextPopupOpts, TextSpitOpts, Vec2 } from './particles'
+export { compileColorCurve, compileCurve, resolveEasing } from './particles'
+export type { CurveKey, EasingInput, EasingName, ParticleColorCurve, ParticleCurve } from './particles'
 
 
 // Progress bars
@@ -122,7 +134,7 @@ export type { ShowToastOptions, ToastGroupPolicy, ToastItem, ToastPhase, ToastPo
 
 // Stepper
 export { Stepper } from './stepper'
-export type { StepperProps, StepperStep } from './stepper'
+export type { StepperOrientation, StepperProps, StepperStep } from './stepper'
 
 
 // Tabs

@@ -12,6 +12,19 @@ Icon names are part of the package's public API. That covers every name in `GAME
 - New icons shift game-icon codepoints, so every icon release asks consumers to re-run `npx @stom66/dcl-ui-component-kit copy-assets`.
 - `npm test` fails when an icon in the maps does not resolve to a glyph.
 
+## Unreleased
+
+### Added
+
+- UI particles: `particleHostLayer` + `UiParticles` (`snow`, `firework`, `fireworks`, `starburst`, `explosion`, `steered`, `stream`, `popup`, `confetti`, `smoke`, `text`, `burst`, `clear`). Text particles (score popups, icon glyphs) use a second pool; smoke can also draw Font Awesome / game-icons cloud glyphs. Steered streams launch in a direction and steer into a target, each particle on its own path. Fireworks are a rocket with a spark trail that bursts into an even, damped ring. Bursts gain `even`, `trail` and the life curve; `onExpire` also takes a callback. Pooled (160 by default), off on mobile unless enabled. Stock sheet `atlas-particles.png` / `atlasParticles`: 16 white vector sprites (starbursts, flare, twinkle, glow, dot, ring, bubble, snowflake, smoke, ember, heart, diamond, confetti, ribbon, coin) tinted at runtime, 1024 px with UV insets so rotated sprites never sample neighbouring cells; source `duck-particles.af`. Run `copy-assets` after upgrading.
+- `Stepper` `orientation="horizontal"`: circles in a row, labels centred underneath.
+- Effect sprite sheets: 17 animated sheets (explosions, impact, splat, energy burst, dust bursts and shockwaves, stomps, tumbling debris, feathers) as `atlasSprites*` and a shared `spriteSheets` catalogue with names, frame counts, loop flags and fps. Sources live in `duck-particles.af`.
+- UI particles: steered particles now live until they reach the target and shrink out on the final approach; previously they could shrink to nothing mid-flight when launched away from a distant target.
+- UI particles: sprite-sheet animation (`sheet` / `sheetChoices`, loop or play once over the lifetime) and over-life curves (`sizeOverLife`, `opacityOverLife`, `colorOverLife`, `speedOverLife`, `spinOverLife`) taking constants, start/end with easing, keyframes or functions. New presets `effect`, `debris`, `feathers`.
+- UI particles: text presets `UiParticles.spit` (scales in as it shoots up, arcs over and falls off the screen) and `UiParticles.flyby` (flies in from one side, pulses and holds, then shrinks and zooms off the other side). Single and text particles gain offset curves (`xOverLife` / `yOverLife`) for scripted moves, and text particles now honour `sizeOverLife`, `opacityOverLife` and `colorOverLife`. Showcase buttons in Text and glyphs.
+- `UiBeam`: a textured line between two points at any angle from one UI entity, using an affine UV quad over the line's bounding box (`computeBeamGeometry`). Stock white styles `taper`, `laser`, `comet` and animated `lightning` (`BEAM_STYLES`, textures from `npm run generate-beam-textures`); custom `src` / `frames`, `reverse`, `opacity`. Showcase: Particles → Beams (style buttons, a width segmented control, Sweep and Fan checkboxes, and a lightning zap between the Origin and Target rings). Run `copy-assets` after upgrading.
+- Showcase: Sprite Icon demo redesigned as a named gallery of every effect sheet (click to fire it as a particle, plus explosion and impact effect buttons); Particles is now its own showcase category (Ambient, Bursts, Streams, Sprite sheets, Curves, Text and glyphs, Smoke), where Streams fly gold stars between Origin and Target rings in a clear strip at the bottom of the panel and the other effect panels fire from an Origin ring inside the panel; Streams opens on load; the Info panel starts hidden; horizontal stepper in the Stepper demo.
+
 ## 0.6.2
 
 **New release: carousels, accordions, dialogue windows, dropdowns, drop-ups and drop-outs, modals, steppers, tabs and tooltips.**

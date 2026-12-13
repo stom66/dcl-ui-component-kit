@@ -521,6 +521,8 @@ Animated sprite-sheet icon. Plays cells left → right, top → bottom at `fps`.
 | `loopInterval` | `number` | Seconds to rest between loops (holds last frame; default `0`) |
 | `playing` / `looping` | `boolean` | Playback controls — `looping={false}` = one-shot |
 
+**Stock effect sheets:** `spriteSheets.<name>` gives `{ label, atlas, frames, loop, fps, category }` for each animated sheet shipped with the kit, shared with UI particles. Explosions: `explosion`, `explosionAerial`, `explosionGround`, `impact`. Bursts: `splat`, `energyBurst`. Dust: `dustBurst`, `dustPuff`, `dustShockwaveSide`, `dustShockwaveTop`, `stompRing`, `stompSide`. Looping debris: `debrisBlock`, `debrisSlab`, `debrisWedge`, `debrisBeam`. Looping flutter: `feathers`. Each also has an `atlasSprites*` export. Play one with `atlas={s.atlas} fps={s.fps} limit={s.frames}`. Source artboards: `assets/images/ui-component-kit/src/duck-particles.af`.
+
 Trigger externally with `setPlaying(id, true|false)` or `playOnce(id)` (e.g. on hover). Keep `playing={false}` stable on the element so helpers are not overwritten each frame.
 
 ```tsx
@@ -910,7 +912,7 @@ Options: `id`, `tabs` (`{ id, label, icon?, content }`), `defaultTab`, `height`,
 
 ## Stepper
 
-Vertical objective list: numbered circles joined by a line. Steps before `completed` take `completeColor` (circle, line, label); the current step gets a ring.
+Objective list: numbered circles joined by a line. Steps before `completed` take `completeColor` (circle, line, label); the current step gets a ring. Vertical by default; `orientation="horizontal"` puts the circles in a row with labels centred underneath (equal-width steps).
 
 ```tsx
 <Stepper completed={1} steps={[
@@ -920,7 +922,7 @@ Vertical objective list: numbered circles joined by a line. Steps before `comple
 ]} />
 ```
 
-Options: `steps` (string or `{ label, description? }`), `completed`, `size` (36), `lineWidth` (4), `completeColor` (success), `activeColor` (primary), `pendingColor` (secondary), `completedIcon` (e.g. `'check'` instead of the number), `spacing`, `cols`.
+Options: `steps` (string or `{ label, description? }`), `completed`, `orientation` (`'vertical'` / `'horizontal'`), `size` (36), `lineWidth` (4), `completeColor` (success), `activeColor` (primary), `pendingColor` (secondary), `completedIcon` (e.g. `'check'` instead of the number), `spacing` (vertical: gap between steps, 14; horizontal: gap above labels, 8), `cols`.
 
 ## ChoiceList
 
@@ -949,6 +951,94 @@ protected body() {
 ```
 
 Options: `opacity` (0.6), `color` (black), `onClick`, `zIndex`. Full example: `layouts/demo.modal.layer.tsx`.
+
+## Particles
+
+Pooled screen-space particles drawn by `particleHostLayer` (a `ZoneType.FullScreen` overlay at `zIndex` 4000 that never takes pointer input). Add it to `SetupUiComponentKit({ layers })`, then spawn with `UiParticles`. Sprites use one pool (160 by default) and text / glyph particles another (32); neither grows, and spawns past them are dropped.
+
+```tsx
+UiParticles.snow({ duration: 6, rate: 14 })
+UiParticles.firework()                    // rocket with a trail, then an even damped ring
+UiParticles.fireworks(5, 2)               // five shells over two seconds
+UiParticles.starburst(origin?, opts?)     // cone up, rains down
+UiParticles.explosion(origin?, opts?)     // 360° blast
+UiParticles.steered({ from, to, aimDeg, launchSpeed, steer, onArrive })  // lives until it arrives
+UiParticles.stream({ from, to, duration })  // fixed-time arc
+UiParticles.popup('+50', origin?, opts?)  // floating score / damage text
+UiParticles.spit('+10', origin?, opts?)   // spat up, arcs over, falls off screen
+UiParticles.flyby('STRIKE!', origin?, opts?)  // flies in, pulses, holds, zooms off
+UiParticles.confetti(origin?, opts?)      // cannon; no origin = both bottom corners
+UiParticles.smoke(origin?, { duration })  // puff, or a plume
+UiParticles.text({ origin, icon: 'heart', vy: -200 })  // any string or icon glyph
+UiParticles.clear()
+```
+
+Coordinates are virtual-canvas pixels (`0,0` top-left; 1920×1080 desktop, 1600×720 mobile). Use `getScreenPoint(x, y)` with 0–1 fractions, or `getScreenCenter()`. Angles: `0` = up, positive = clockwise.
+
+**Look** (every spawn): `src` (texture, default `atlasParticles`), `uvs` / `uvChoices` (one or random cell), `color` / `colors` (one or random tint). Stock cells are white vector sprites, so `color` / `colors` sets their colour: `atlasParticles.uv.*` — `starburst5`, `starburst6`, `flare`, `twinkle`, `glow`, `dot`, `ring`, `bubble`, `snowflake`, `smoke`, `ember`, `heart`, `diamond`, `confetti`, `ribbon`, `coin`. `PARTICLE_UVS_SPARKLE`, `PARTICLE_UVS_CONFETTI`, `PARTICLE_COLORS_PARTY` and `PARTICLE_COLORS_SMOKE` are the preset mixes. Source: `assets/images/ui-component-kit/src/duck-particles.af` (1024 px, 256 px cells).
+
+**Custom sheets:** particles rotate by rotating their UV quad, so a rotated quad's corners reach past a full cell into the neighbouring sprites. Keep each sprite inside a circle of about a third of the cell around its centre, and give the atlas an `inset` (the stock sheet uses `0.16`) so the quad stays inside the cell at 45°.
+
+**Steered** (`SpawnSteeredOpts`): each particle launches from `from` toward `aimDeg` ± `coneDeg` at `launchSpeed` (`{ min, max }` px/s), then a steering force (`steer`, 1/s) turns it toward `to` at `seekSpeed`. Steering ramps up over `lifetime`, so the stream fans out first and each particle takes its own route in. `arriveRadius` ends the flight; `onArrive(index)` fires per particle (pop a small `explosion`, bump a counter). Also `count`, `stagger`, `size`, `scalePeak`, `angularVel`.
+
+**Burst** (`SpawnBurstOpts`): `origin`, `count`, `lifetime`, `gravity` (px/s²), `speed`, `coneDeg` + `aimDeg` (omit `coneDeg` for 360°), `even` (evenly spaced directions for a clean ring), `size`, `angularVel`, `drag`, `swayAmp` / `swayFreq`, the life curve (`scaleFrom`, `scaleTo`, `scaleSpan`, `scaleEasing`, `fadeIn`), `trail`, `onExpire` (child burst or `(at) => void` callback at each death point).
+
+**Trail** (`ParticleTrailOpts`, on a single particle or a burst): drops short-lived particles behind a moving one, spread along each frame's step so fast movers leave a continuous streak. `interval`, `lifetime`, `size`, `color`, `uvs` (default `glow`), `drift`, `gravity`. Each trail particle uses a pool slot.
+
+**Firework:** a small rocket climbs fast and decelerates under gravity, leaving a spark trail, then bursts just before its apex: a flash, an even ring of one or two colours that flies out, brakes hard (`drag` 3.2), shrinks and fades in place, and a slower inner ring of white twinkles. `firework(origin?, burst?)`; `burst` overrides the outer ring.
+
+**Stream** (`SpawnStreamOpts`): `from`, `to`, `count`, `duration`, `stagger`, `arcSpread`, `easing`, `scalePeak`, `size`, `onArrive`.
+
+**Text popup** (`TextPopupOpts`): pops in with an overshoot, rises `rise` px (default 120), hangs, then fades. Gold with a drop shadow by default. `fontSize`, `color` / `colors`, `lifetime`, `jitter` (random sideways offset so repeats don't stack), `font`, `shadow`.
+
+**Text spit** (`TextSpitOpts`): scales in fast (`popIn` seconds, default 0.14) while launched upward, peaks `rise` px above the origin (default 240), then falls under `gravity` (default 2800) until it drops off the bottom of the screen; the lifetime is worked out from that unless you set it. `spread` (± px/s sideways, default 220) and `jitter` vary repeats. Gold with a drop shadow by default.
+
+**Text fly-through** (`TextFlybyOpts`): enters from off-screen on the `from` side (`'left'` default, or `'right'`), lands on `origin` (default screen centre) with a pulse to `pulseScale` (default 1.45), holds, then shrinks toward `exitScale` (default 0.45) as it accelerates off the other side. Phase lengths in seconds: `flyIn` 0.35, `pulse` 0.3, `hold` 1, `flyOut` 0.4. Built on the offset curves below.
+
+**Offset curves** (`xOverLife` / `yOverLife`, on a single particle or text particle): px offsets from `origin` over the life, as any `ParticleCurve`. An axis with a curve ignores velocity, gravity, drag and sway on that axis, so you can script a choreographed move such as `xOverLife: { keys: [[0, -600], [0.3, 0], [0.7, 0], [1, 600]], easing: 'easeSine' }`.
+
+**Confetti** (`ConfettiOpts`, any burst option): paper and ribbon pieces shot up in a narrow cone that tumble and sway as they fall. Without `origin`, two cannons fire inward from the bottom corners.
+
+**Smoke** (`SmokeOpts`): the `smoke` sprite by default. Pass `icon` (Font Awesome, e.g. `'cloud'`) or `gameIcon` (game-icons.net, e.g. `'fluffy-cloud'`) to draw icon-font glyphs instead (text pool; needs bundles in preview). Puffs push out, drift up (`lift`), swell (`grow`) and fade. One puff of `count` clouds, or a plume over `duration` seconds at `rate`. Also `colors`, `size`, `speed`, `lifetime`.
+
+**Text / glyph** (`SpawnTextOpts`): `text`, or `icon` / `gameIcon` for a glyph; physics options as for a single particle, plus the life curve (`scaleFrom`, `scaleTo`, `scaleSpan`, `scaleEasing`, `fadeIn`), `sizeOverLife` / `opacityOverLife` / `colorOverLife` and the offset curves. Glyphs use scene TTFs, so run `copy-assets`, and preview with asset bundles (`npm run start:bundles`) as for `FontAwesome`. Text particles do not rotate.
+
+**Mobile:** off by default (every particle is a UI entity updated each frame). While off, the pool is not mounted and spawns do nothing. `particleHostLayer.setMobileEnabled(true)` turns it on; `particleHostLayer.isEnabled()` reports the state.
+
+**Sprite sheets** (`sheet` / `sheetChoices` on any spawn, `ParticleSheet`): animate a particle through a sheet, e.g. `spriteSheets.explosion`. `loop: false` plays the frames once across the particle's life, so the frame rate comes from the lifetime. `loop: true` cycles at `fps` (default one cycle per life) from a random frame (`randomStart: false` to start at 0). Sheet particles are drawn unrotated because their frames fill the cells. Presets: `UiParticles.effect(sheet, origin?, opts?)` plays one sheet once (lifetime `frames / fps`), `UiParticles.debris(origin?)` throws tumbling rubble, `UiParticles.feathers(origin?)` puffs out fluttering feathers.
+
+**Over-life curves** (`ParticleLifeCurves`, on single particles and bursts): `sizeOverLife` (size multiplier), `opacityOverLife`, `colorOverLife`, `speedOverLife` (velocity multiplier), `spinOverLife` (spin multiplier). Progress `t` runs 0 (spawn) to 1 (death). Each takes a constant, `{ start, end, easing }` (easing as a function or a name such as `'easeOutQuad'`), keyframes `[[t, value], ...]` (or `{ keys, easing }` to ease each segment), or a function `(t) => value`. `sizeOverLife` replaces `scaleFrom` / `scaleTo`; `opacityOverLife` replaces `fade` / `fadeIn`.
+
+```ts
+UiParticles.burst({
+	origin       : getScreenCenter(),
+	count        : 24,
+	even         : true,
+	sizeOverLife : [[0, 0], [0.5, 1], [0.8, 0.2], [1, 0]],  // grow, dip, vanish
+	colorOverLife: { start: Color4.Yellow(), end: Color4.Red() },
+	speedOverLife: { start: 1, end: 0, easing: 'easeOutQuad' },
+})
+```
+
+**Custom host:** `new ParticleHostLayer({ id, poolSize, textPoolSize, zIndex, mobile })` and the `emit*` functions (`emitSnow(host.sim, …)`) for a second pool, e.g. one stacked under a modal. `ParticleSim` is exported for fully custom emitters (`spawnOne`, `spawnText`, `spawnBurst`, `spawnStream`, `spawnSteered`, `scheduleEmitter`).
+
+## Beams
+
+`UiBeam` draws a textured line between two points, at any angle, from a single UI entity. UI entities cannot rotate, so the entity covers the line's bounding box and an affine UV quad maps a horizontal beam texture onto the line (`computeBeamGeometry` does the maths). Tapers, caps and glow come from the texture.
+
+```tsx
+<UiBeam id="laser" from={origin} to={target} style="laser" thickness={32} color={Color4.Red()} />
+<UiBeam id="zap" from={a} to={b} style="lightning" thickness={96} />        // four bolts cycled at 18 fps
+<UiBeam id="mine" from={a} to={b} src="images/my-beam.png" reverse />       // your own texture, end for end
+```
+
+- **Coordinates:** px relative to the parent's top-left; the beam is absolutely positioned and never takes pointer input. Put it in a `ZoneType.FullScreen` layer to draw in screen pixels (`getScreenPoint`).
+- **Styles** (`BEAM_STYLES`, white, tinted by `color`): `taper` (soft glow, pointed at both ends), `laser` (solid core, halo, rounded caps), `comet` (thread that swells to a round head at `to`; `reverse` puts it at `from`), `lightning` (four jagged bolts cycled at `fps`). Regenerate with `npm run generate-beam-textures`.
+- **Thickness** is the height of the whole texture across the line, glow included, so the bright core is thinner. Lightning textures leave room for the bolt to wander, so give them about twice the thickness.
+- **Layering:** draw a coloured beam, then a thinner white one on top for a hot core.
+- **Props:** `id` (reuses the position and UV objects while the beam is still; set it for beams drawn every frame), `from`, `to`, `thickness` (32), `style` (`'taper'`), `src` / `frames` + `fps` (custom textures), `uvRect` (beam region inside the texture), `color`, `opacity`, `reverse`, `visible`.
+- **Custom textures:** a horizontal beam running edge to edge along the middle, with **fully transparent edges** on all four sides. The box around an angled beam samples outside the texture, and clamp wrap repeats the edge pixels there. For the same reason, keep each beam in its own image rather than an atlas, or neighbouring cells show through.
+- **Cost:** one entity per beam, and endpoints can move every frame.
 
 ## Animations
 

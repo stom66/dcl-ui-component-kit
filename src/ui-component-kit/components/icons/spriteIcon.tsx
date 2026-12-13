@@ -167,8 +167,12 @@ export function spriteFrameToUvCell(
 
 
 // MARK: getSpriteFrameUvs
-/** Cached UV quad for a linear sprite-sheet frame. */
-function getSpriteFrameUvs(
+/**
+ * Cached UV quad for a linear sprite-sheet frame (left to right, top to
+ * bottom). The same array is returned for the same frame, so passing it to an
+ * `Icon` every frame does not churn React-ECS.
+ */
+export function getSpriteFrameUvs(
 	frameIndex: number,
 	columns   : number,
 	rows      : number,

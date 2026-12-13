@@ -10,11 +10,19 @@ const OBJECTIVES = [
 	{ label: 'Light the fire at dusk',    description: 'Only works after 18:00 scene time.' },
 ]
 
-let completed = 1
+const CHECKOUT = [
+	{ label: 'Cart',     description: '3 items' },
+	{ label: 'Shipping' },
+	{ label: 'Payment' },
+	{ label: 'Done' },
+]
+
+let completed         = 1
+let checkoutCompleted = 1
 
 
 // MARK: DemoStepperLayer
-/** Objective list built with Stepper. */
+/** Objective list (vertical) and checkout progress (horizontal) built with Stepper. */
 export class DemoStepperLayer extends Layer {
 	constructor() {
 		super({
@@ -23,7 +31,7 @@ export class DemoStepperLayer extends Layer {
 			canBeHidden    : true,
 			startHidden    : true,
 			showCloseButton: true,
-			uiTransform    : { width: '36vw', height: 'auto' },
+			uiTransform    : { width: '40vw', height: 'auto' },
 		})
 	}
 
@@ -47,6 +55,12 @@ export class DemoStepperLayer extends Layer {
 				<Row key="controls">
 					<ButtonText key="btn_step_next"  id="btn_step_next"  textLabel="Complete next" cols="auto" backgroundColor={theme.colors.success} callback={() => { completed = Math.min(OBJECTIVES.length, completed + 1) }} />
 					<ButtonText key="btn_step_reset" id="btn_step_reset" textLabel="Reset"         cols="auto" backgroundColor={theme.colors.secondary} callback={() => { completed = 0 }} />
+				</Row>
+				<Label key="lbl_h" cols={12} value={`Horizontal · step ${Math.min(checkoutCompleted + 1, CHECKOUT.length)} of ${CHECKOUT.length}`} backgroundColor={theme.colors.secondary} />
+				<Stepper key="demo_stepper_h" orientation="horizontal" steps={CHECKOUT} completed={checkoutCompleted} completedIcon="check" />
+				<Row key="controls_h">
+					<ButtonText key="btn_step_h_back" id="btn_step_h_back" textLabel="Back"     cols="auto" backgroundColor={theme.colors.secondary} callback={() => { checkoutCompleted = Math.max(0, checkoutCompleted - 1) }} />
+					<ButtonText key="btn_step_h_next" id="btn_step_h_next" textLabel="Continue" cols="auto" backgroundColor={theme.colors.primary}   callback={() => { checkoutCompleted = Math.min(CHECKOUT.length, checkoutCompleted + 1) }} />
 				</Row>
 			</Column>,
 		]

@@ -20,6 +20,23 @@ Nothing outstanding: every README image link resolves to a file.
 - [ ] `docs/components.md`, Toggle table: `backgroundColor` still says theme dark; it's now theme success when on, theme dark when off.
 - [ ] Update `RangeSlider` docs if in-world testing shows touch-drag works (or doesn't) on mobile.
 
+## Particles
+
+- [ ] Capture `docs/media/particles.gif` (snow, fireworks, steered) and `docs/media/stepper-horizontal.gif`, then link them from the README Particles and Stepper sections.
+- [x] Floating score text (`UiParticles.popup`) and smoke from icon-font clouds (`UiParticles.smoke`).
+- [x] Build `assets/images/ui-component-kit/src/duck-particles.af` holding every particle sprite (16 unique white vector sprites on a transparent `atlas-particles` artboard, now 1024 px with 256 px cells and sprites inside an 84 px radius so rotated UV quads never sample neighbours; `atlas-particles.png` exported from it).
+- [ ] Update `atlasParticles` if the human changes the grid when redrawing the sheet.
+- [x] Confetti preset (`UiParticles.confetti`).
+- [x] Fix corner dots and clipped edges on rotated particles (UV quad rotation sampled neighbouring cells): re-laid the sheet and added a 0.16 atlas inset.
+- [x] Rework fireworks: fast rocket with a spark trail, even ring burst with heavy drag that shrinks and fades instead of raining down.
+- [x] Pull the effect sprite sheets in from dcl-kaiju (explosion, feathers, fuel → splat, speed → energy burst, all kaiju sheets), merge their artboards into `duck-particles.af`, add `spriteSheets` catalogue.
+- [x] Particle sprite-sheet animation (loop / once over lifetime) and over-life curves for size, opacity, colour, speed and spin.
+- [x] Redesign the Sprite Icon demo as a named gallery of every sheet.
+- [x] Place the raster sheets (explosion, feathers, fuel, speed) in `duck-particles.af` as pixel layers. Raster nodes must match the document format (RGBA16 here); RGBA8 returns COMMAND_FAILED. All 18 artboards export identical to the kit PNGs.
+- [x] Split the Particles demo into its own nav category with seven sub-panels (`showcase/layers/particles/`); move the explosion and impact sheet buttons to Sprite Icon.
+- [x] Particles demo: Origin / Target markers; steered, steer + pop, swarm and path arc fly origin to target with random launch directions.
+- [ ] Presets for the sprites that have none yet, if wanted: twinkle, rising embers / bubbles / hearts, shockwave ring, coin shower.
+
 ## Commits (after the human says go)
 
 - [ ] `feat: add Tooltip with a shared hover-delay system`
@@ -30,4 +47,6 @@ Nothing outstanding: every README image link resolves to a file.
 - [ ] `feat: add round, inset and capsule RangeSlider shapes`
 - [ ] `feat: add Checkbox and NumberInput inputs`
 - [ ] `feat: add ButtonHold press-and-hold button`
+- [ ] `feat: add horizontal Stepper orientation`
+- [ ] `feat: add UI particles with snow, firework, burst, steered, popup and smoke presets`
 - [ ] `docs: add ColorPicker, layout and new component screenshots to the README` (only once the images exist)

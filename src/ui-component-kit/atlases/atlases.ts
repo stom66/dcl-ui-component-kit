@@ -731,3 +731,205 @@ export const atlasIconsFontAwesome = new TextureAtlas({
 		bandage            : { xStart: 16, yStart:  1 },
 	},
 })
+
+
+// MARK: atlasParticles
+/**
+ * Stock UI particle sheet (`atlas-particles.png`, 1024px, source
+ * `src/duck-particles.af`) — 4×4 white vector sprites, tinted at runtime via
+ * `color` / `colors`. UV Y is bottom → top, so the PNG top row is `yStart: 4`.
+ *
+ * Particles rotate by rotating their UV quad, so every sprite must fit inside
+ * a circle of radius 84px (0.33 of a 256px cell) around its cell centre. The
+ * 0.16 inset keeps a quad rotated to 45° inside its own cell, so neighbouring
+ * sprites never bleed into the corners.
+ *
+ * Row 4 (PNG top): starbursts, flare, twinkle. Row 3: glow, dot, ring, bubble.
+ * Row 2: snowflake, smoke, ember, heart. Row 1 (PNG bottom): diamond,
+ * confetti, ribbon, coin.
+ */
+export const atlasParticles = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/atlas-particles.png',
+	columns: 4,
+	rows   : 4,
+	inset  : 0.16,
+	named  : {
+		starburst5: { xStart: 1, yStart: 4 },
+		starburst6: { xStart: 2, yStart: 4 },
+		flare     : { xStart: 3, yStart: 4 },
+		twinkle   : { xStart: 4, yStart: 4 },
+		glow      : { xStart: 1, yStart: 3 },
+		dot       : { xStart: 2, yStart: 3 },
+		ring      : { xStart: 3, yStart: 3 },
+		bubble    : { xStart: 4, yStart: 3 },
+		snowflake : { xStart: 1, yStart: 2 },
+		smoke     : { xStart: 2, yStart: 2 },
+		ember     : { xStart: 3, yStart: 2 },
+		heart     : { xStart: 4, yStart: 2 },
+		diamond   : { xStart: 1, yStart: 1 },
+		confetti  : { xStart: 2, yStart: 1 },
+		ribbon    : { xStart: 3, yStart: 1 },
+		coin      : { xStart: 4, yStart: 1 },
+	},
+})
+
+
+// MARK: Effect sprite sheets
+/*
+ * Animated effect sheets (source artboards in `src/duck-particles.af`). Frames
+ * fill their cells, so play them unrotated. `spriteSheets` (spriteSheets.ts)
+ * lists them with display names, frame counts and loop flags.
+ */
+
+
+// MARK: atlasSpritesExplosion
+/** Cartoon fire explosion: flash, fireball, then breaking puffs. 36 frames, plays once. `sprites-explosion.png`, 6×6. */
+export const atlasSpritesExplosion = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-explosion.png',
+	columns: 6,
+	rows   : 6,
+})
+
+
+// MARK: atlasSpritesFeathers
+/** Blue feather poses. 16 frames; loops (flutter) or pick a random frame. `sprites-feathers.png`, 4×4. */
+export const atlasSpritesFeathers = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-feathers.png',
+	columns: 4,
+	rows   : 4,
+})
+
+
+// MARK: atlasSpritesSplat
+/** Green slime splat that bursts and breaks into droplets. 36 frames, plays once. `sprites-fuel.png`, 6×6. */
+export const atlasSpritesSplat = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-fuel.png',
+	columns: 6,
+	rows   : 6,
+})
+
+
+// MARK: atlasSpritesEnergyBurst
+/** Blue energy burst that flares and scatters. 36 frames, plays once. `sprites-speed.png`, 6×6. */
+export const atlasSpritesEnergyBurst = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-speed.png',
+	columns: 6,
+	rows   : 6,
+})
+
+
+// MARK: atlasSpritesExplosionAerial
+/** Mid-air explosion that turns to smoke. 61 frames, plays once. `sprites-kaiju-aerial-explosion.png`, 8×8. */
+export const atlasSpritesExplosionAerial = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-aerial-explosion.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesExplosionGround
+/** Ground explosion with a rising mushroom cloud. 61 frames, plays once. `sprites-kaiju-ground-explosion.png`, 8×8. */
+export const atlasSpritesExplosionGround = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-ground-explosion.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesImpact
+/** Top-down impact flash, ring and dust. 61 frames, plays once. `sprites-kaiju-impact.png`, 8×8. */
+export const atlasSpritesImpact = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-impact.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDustBurst
+/** Dust cloud that bursts out and fades. 61 frames, plays once. `sprites-kaiju-dust-burst.png`, 8×8. */
+export const atlasSpritesDustBurst = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-dust-burst.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDustPuff
+/** Small dust puff. 60 frames, plays once. `sprites-kaiju-dust-puff.png`, 8×8. */
+export const atlasSpritesDustPuff = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-dust-puff.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDustShockwaveSide
+/** Side-on dust shockwave rolling outward. 60 frames, plays once. `sprites-kaiju-dust-shockwave-side.png`, 8×8. */
+export const atlasSpritesDustShockwaveSide = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-dust-shockwave-side.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDustShockwaveTop
+/** Top-down dust shockwave ring. 60 frames, plays once. `sprites-kaiju-dust-shockwave-top.png`, 8×8. */
+export const atlasSpritesDustShockwaveTop = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-dust-shockwave-top.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesStompRing
+/** Top-down stomp: ring of dust expanding from the centre. 61 frames, plays once. `sprites-kaiju-stomp-ring.png`, 8×8. */
+export const atlasSpritesStompRing = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-stomp-ring.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesStompSide
+/** Side-on stomp: dust kicked up and drifting. 61 frames, plays once. `sprites-kaiju-stomp-side.png`, 8×8. */
+export const atlasSpritesStompSide = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-stomp-side.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDebrisBlock
+/** Tumbling concrete block. 64 frames, seamless loop. `sprites-kaiju-debris.png`, 8×8. */
+export const atlasSpritesDebrisBlock = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-debris.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDebrisSlab
+/** Tumbling concrete slab. 64 frames, seamless loop. `sprites-kaiju-debris-02.png`, 8×8. */
+export const atlasSpritesDebrisSlab = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-debris-02.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDebrisWedge
+/** Tumbling concrete wedge. 64 frames, seamless loop. `sprites-kaiju-debris-03.png`, 8×8. */
+export const atlasSpritesDebrisWedge = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-debris-03.png',
+	columns: 8,
+	rows   : 8,
+})
+
+
+// MARK: atlasSpritesDebrisBeam
+/** Tumbling brick beam with rebar. 64 frames, seamless loop. `sprites-kaiju-debris-04.png`, 8×8. */
+export const atlasSpritesDebrisBeam = new TextureAtlas({
+	source : 'assets/images/ui-component-kit/sprites-kaiju-debris-04.png',
+	columns: 8,
+	rows   : 8,
+})

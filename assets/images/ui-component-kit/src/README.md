@@ -9,6 +9,7 @@ This folder (`assets/images/ui-component-kit/src/**`) and `**/*.af` / lock files
 | File | Role |
 |---|---|
 | [`duck-assets.af`](./duck-assets.af) | Kit template: buttons, progress bars, spinners, gradients, backgrounds, … |
+| [`duck-particles.af`](./duck-particles.af) | Effect sprite sheets (one 1024 px artboard per `sprites-*.png`, named after the file) and UI particle sprites: artboard `atlas-particles` (1024 px, 4×4, one white vector group per `atlasParticles` cell, tinted at runtime; keep each sprite inside an 84 px radius of its cell centre so rotated particles do not sample neighbours) → `atlas-particles.png` |
 | [`reference-uis.af`](./reference-uis.af) | Older reference boards |
 
 Showcase demo sheets (smoke sprites, `atlas-icons-showcase-4x4`) are a separate file: [`assets/images/example-themes/showcase/duck-showcase-assets.af`](../../example-themes/showcase/duck-showcase-assets.af).

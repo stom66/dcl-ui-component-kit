@@ -28,6 +28,8 @@ import { demoTimersLayer } from '../layouts/demo.timers.layer'
 import { demoDialoguesLayer } from '../layouts/demo.dialogues.layer'
 import { demoModalLayer } from '../layouts/demo.modal.layer'
 
+import { PARTICLE_PANEL_LAYERS } from '../particles/demo.particles.panels'
+
 
 /** Component demo panels (opened from the Components sidebar). */
 export const COMPONENT_PANEL_LAYERS: Layer[] = [
@@ -67,6 +69,7 @@ export const LAYOUT_PANEL_LAYERS: Layer[] = [
 const DEMO_PANEL_LAYERS: Layer[] = [
 	...COMPONENT_PANEL_LAYERS,
 	...LAYOUT_PANEL_LAYERS,
+	...PARTICLE_PANEL_LAYERS,
 ]
 
 

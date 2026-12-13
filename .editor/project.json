@@ -1,4 +1,13 @@
 {
   "id": "0506ce0b-5f3e-4e33-9ed3-3ff39f045d67",
-  "skipPublishWarning": false
+  "skipPublishWarning": false,
+  "deployments": {
+    "world:duckdemo.dcl.eth:0,0": {
+      "publishedAt": 1796178386776,
+      "deploymentHash": "bafkreih2lci54hvbrkcuogt5ge2diimh5de66t4ypadrj7wvaoaouaksl4",
+      "parcel": "0,0",
+      "worldName": "duckdemo.dcl.eth"
+    }
+  },
+  "uiDesignerOpen": false
 }

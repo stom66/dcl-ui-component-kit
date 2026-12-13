@@ -479,8 +479,7 @@ export class DemoProgressLayer extends Layer {
 			id             : 'demo-progress',
 			zone           : ZoneType.Default,
 			canBeHidden    : true,
-			// Temporary: open this panel on load while the radial examples are in progress.
-			startHidden    : false,
+			startHidden    : true,
 			showCloseButton: true,
 			uiTransform    : {
 				width : '50vw',

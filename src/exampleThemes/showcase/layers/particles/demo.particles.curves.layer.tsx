@@ -1,0 +1,59 @@
+import { Color4 } from '@dcl/sdk/math'
+import ReactEcs from '@dcl/sdk/react-ecs'
+
+import { atlasParticles, Code, Row, type SpawnBurstOpts, UiParticles } from '../../../../ui-component-kit'
+
+import { getPanelOrigin, ParticleDemoLayer, particleButton } from './demo.particles.shared'
+
+
+// MARK: ring
+/** An even, gravity-free ring from the panel's origin with the given over-life curves. */
+function ring(curves: Partial<SpawnBurstOpts>) {
+	UiParticles.burst({
+		origin    : getPanelOrigin(),
+		count     : 24,
+		even      : true,
+		lifetime  : 1.6,
+		gravity   : 0,
+		speed     : { min: 420, max: 420 },
+		size      : { min: 40, max: 40 },
+		angularVel: { min: -90, max: 90 },
+		uvs       : atlasParticles.uv.starburst5,
+		...curves,
+	})
+}
+
+
+// MARK: DemoParticlesCurvesLayer
+/** Over-life curves for size, colour, speed, spin and opacity. */
+export class DemoParticlesCurvesLayer extends ParticleDemoLayer {
+	constructor() {
+		super({
+			id         : 'demo-particles-curves',
+			title      : 'Curves',
+			intro      : 'Over-life curves drive size, colour, opacity, speed and spin from spawn (0) to death (1). Each takes a constant, start / end with an easing, keyframes or a function.',
+			markers    : 'origin',
+		})
+	}
+
+
+	// MARK: content
+	protected content() {
+		return [
+			<Row key="row_curves">
+				{particleButton('keys',   'histogram',     'Keyframes', () => { ring({ sizeOverLife: [[0, 0], [0.5, 1], [0.8, 0.2], [1, 0]] }) })}
+				{particleButton('colour', 'paint-brush',   'Colour',    () => { ring({ colorOverLife: { start: Color4.create(1, 0.95, 0.3, 1), end: Color4.create(1, 0.2, 0.25, 1) } }) })}
+				{particleButton('ease',   'sands-of-time', 'Ease out',  () => { ring({ speedOverLife: { start: 1, end: 0, easing: 'easeOutQuad' }, opacityOverLife: [[0, 1], [0.7, 1], [1, 0]] }) })}
+				{particleButton('spin',   'spinning-top',  'Spin down', () => { ring({ spinOverLife: { start: 6, end: 0 } }) })}
+				{particleButton('fn',     'sinusoidal-beam', 'Function', () => { ring({ sizeOverLife: (t) => (0.6 + 0.4 * Math.sin(t * Math.PI * 6)) * (1 - t) }) })}
+			</Row>,
+			<Code key="code" value={`sizeOverLife   : [[0, 0], [0.5, 1], [0.8, 0.2], [1, 0]]
+colorOverLife  : { start: yellow, end: red }
+speedOverLife  : { start: 1, end: 0, easing: 'easeOutQuad' }
+spinOverLife   : { start: 6, end: 0 }
+sizeOverLife   : (t) => (0.6 + 0.4 * Math.sin(t * Math.PI * 6)) * (1 - t)`} />,
+		]
+	}
+}
+
+export const demoParticlesCurvesLayer = new DemoParticlesCurvesLayer()

@@ -25,6 +25,14 @@ Do **one** of these, depending on what the agent finds:
 - [ ] **Route B (script):** run the capture script the agent writes (`node scripts/capture-readme-shots.mjs`) once with the preview open, then tell the agent the frames are saved.
 - [ ] **Route C (by hand):** capture the shots listed in [TODO-agent.md](TODO-agent.md#screenshots), drop them into the project at those paths (raw recordings are fine, e.g. `.mp4`), then tell the agent to integrate them into the README.
 
+## Particles
+
+- [x] Turn on filesystem access in Affinity so the agent can build `duck-particles.af`.
+- [ ] Review the particle sprites in `assets/images/ui-component-kit/src/duck-particles.af` (artboard `atlas-particles`, 1024 px, 4×4, keep each sprite inside an 84 px radius of its cell centre): 16 white vector shapes, one per effect, tinted at runtime. Redraw any you dislike in place, keep the cell order, and re-export over `assets/images/ui-component-kit/atlas-particles.png`.
+- [ ] Check in-world: Sprite Icon gallery fits the panel and every sheet animates; clicking a tile fires it; the explosion and impact buttons below it.
+- [ ] Check in-world that rotated snowflakes, glows and smoke no longer show corner dots or clipped edges, and that the new fireworks read as fireworks.
+- [ ] Check the Particles tab in-world: every sub-panel (Ambient, Bursts, Streams, Sprite sheets, Curves, Text and glyphs, Smoke) and its buttons, Streams shows Origin and Target outside the panel; Bursts, Sprite sheets, Curves, Text and glyphs and Smoke show one Origin ring in the panel's left strip and emit from its centre; Ambient shows none; five nav tabs fit the top-right bar (glyph puff needs `npm run start:bundles`). Watch frame rate with the pool full.
+
 ## Test in-world
 
 - [ ] Check `SegmentedControl` on desktop: clicking an option selects it; the outline example cycles and wraps; the icon example works.

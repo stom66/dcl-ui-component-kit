@@ -31,6 +31,15 @@ import { demoTimersLayer } from '../layouts/demo.timers.layer'
 import { demoDialoguesLayer } from '../layouts/demo.dialogues.layer'
 import { demoModalLayer } from '../layouts/demo.modal.layer'
 
+import { demoParticlesAmbientLayer } from '../particles/demo.particles.ambient.layer'
+import { demoParticlesBeamsLayer } from '../particles/demo.particles.beams.layer'
+import { demoParticlesBurstsLayer } from '../particles/demo.particles.bursts.layer'
+import { demoParticlesCurvesLayer } from '../particles/demo.particles.curves.layer'
+import { demoParticlesEffectsLayer } from '../particles/demo.particles.effects.layer'
+import { demoParticlesSmokeLayer } from '../particles/demo.particles.smoke.layer'
+import { demoParticlesStreamsLayer } from '../particles/demo.particles.streams.layer'
+import { demoParticlesTextLayer } from '../particles/demo.particles.text.layer'
+
 import { infoLayer } from '../info.layer'
 import { hideAllZonePreviews, ZONE_PREVIEWS } from '../zones/demo.zones'
 
@@ -73,6 +82,18 @@ export const demoLayoutsNavLayer = new DemoSidebarLayer('demo-nav-layouts', [
 	{ id: 'btn_demo_modal',          label: 'Modal',           icon: 'message',       layer: demoModalLayer },
 ])
 
+/** Particles sidebar: one panel per group of UI particle presets. */
+export const demoParticlesNavLayer = new DemoSidebarLayer('demo-nav-particles', [
+	{ id: 'btn_demo_particles_ambient', label: 'Ambient',         icon: 'snowflake',         layer: demoParticlesAmbientLayer },
+	{ id: 'btn_demo_particles_bursts',  label: 'Bursts',          icon: 'burst',             layer: demoParticlesBurstsLayer },
+	{ id: 'btn_demo_particles_streams', label: 'Streams',         icon: 'crosshairs',        layer: demoParticlesStreamsLayer },
+	{ id: 'btn_demo_particles_beams',   label: 'Beams',           icon: 'bolt',              layer: demoParticlesBeamsLayer },
+	{ id: 'btn_demo_particles_effects', label: 'Sprite sheets',   icon: 'video',             layer: demoParticlesEffectsLayer },
+	{ id: 'btn_demo_particles_curves',  label: 'Curves',          icon: 'sliders',           layer: demoParticlesCurvesLayer },
+	{ id: 'btn_demo_particles_text',    label: 'Text and glyphs', icon: 'comment',           layer: demoParticlesTextLayer },
+	{ id: 'btn_demo_particles_smoke',   label: 'Smoke',           icon: 'cloud',             layer: demoParticlesSmokeLayer },
+])
+
 /**
  * Zones sidebar — one toggle per ZoneType preview overlay. Overlays are not
  * exclusive, so several can be compared at once; the last entry clears them.
@@ -101,6 +122,7 @@ type NavTab = {
 const NAV_TABS: NavTab[] = [
 	{ id: 'btn_nav_tab_components', label: 'Components', icon: 'puzzlePiece',  sidebar: demoComponentsNavLayer },
 	{ id: 'btn_nav_tab_layouts',    label: 'Layouts',    icon: 'boxesStacked', sidebar: demoLayoutsNavLayer },
+	{ id: 'btn_nav_tab_particles',  label: 'Particles',  icon: 'wandMagicSparkles', sidebar: demoParticlesNavLayer },
 	{ id: 'btn_nav_tab_zones',      label: 'Zones',      icon: 'expand',       sidebar: demoZonesNavLayer },
 ]
 
@@ -123,7 +145,7 @@ function isLocalPreview(): boolean {
 }
 
 /** Last sidebar the user opened — keyboard shortcut reopens it. */
-let lastSidebar: DemoSidebarLayer = demoComponentsNavLayer
+let lastSidebar: DemoSidebarLayer = demoParticlesNavLayer
 
 
 // MARK: openSidebar
@@ -210,7 +232,7 @@ function NavTabButton({
 
 
 // MARK: DemoNavTabsLayer
-/** Always-visible top-right tab bar: Components / Layouts / Zones sidebar switches + Info panel toggle. */
+/** Always-visible top-right tab bar: Components / Layouts / Particles / Zones sidebar switches + Info panel toggle. */
 export class DemoNavTabsLayer extends Layer {
 	constructor() {
 		super({

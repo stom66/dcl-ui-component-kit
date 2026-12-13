@@ -91,6 +91,7 @@ Prefer to do it yourself? **[docs/manual-install.md](docs/manual-install.md)**.
     - [Stepper](#stepper)
     - [ChoiceList](#choicelist)
     - [Backdrop](#backdrop)
+  - [Particles](#particles)
 - [Example layouts](#example-layouts)
   - [Scoreboard / leaderboard](#scoreboard--leaderboard)
   - [Game status / round timer](#game-status--round-timer)
@@ -2118,7 +2119,7 @@ Tab buttons on top of a rounded content panel.
 
 ### Stepper
 
-Objective list or tutorial steps: numbered circles joined by a line, with completed steps highlighted.
+Objective list or tutorial steps: numbered circles joined by a line, with completed steps highlighted. Vertical by default; `orientation="horizontal"` gives a checkout-style progress row.
 
 ![Objective list completing steps](docs/media/stepper.gif)
 
@@ -2138,6 +2139,7 @@ Objective list or tutorial steps: numbered circles joined by a line, with comple
  completeColor = {theme.colors.success}
  activeColor   = {theme.colors.primary}
  completedIcon = "check"   // optional: tick instead of the number
+ orientation   = "horizontal"   // optional: circles across, labels underneath
 />
 ```
 
@@ -2169,6 +2171,37 @@ return [
  <Column key="dialog">{/* … */}</Column>,
 ]
 ```
+
+<sub>[↑ Back to contents](#contents)</sub>
+
+---
+
+### Particles
+
+Screen-space UI particles: snow, fireworks, bursts, steered streams that fly out and curl into a target (coins into a wallet, XP into a bar), confetti, floating score text, and smoke. Add `particleHostLayer` to your layers, then call `UiParticles`.
+
+```tsx
+SetupUiComponentKit({ layers: [...layers, particleHostLayer, toastHostLayer] })
+
+UiParticles.snow({ duration: 6 })
+UiParticles.fireworks(5, 2)
+UiParticles.starburst(getScreenPoint(0.5, 0.85))
+UiParticles.steered({ from: getScreenPoint(0.24, 0.5), to: getScreenPoint(0.76, 0.5), aimDeg: -75, steer: 9 })
+UiParticles.popup('+50', getScreenPoint(0.5, 0.4))
+UiParticles.smoke(getScreenPoint(0.5, 0.7))
+UiParticles.confetti()
+UiParticles.effect(spriteSheets.explosion, getScreenPoint(0.5, 0.5))  // any sheet in spriteSheets
+```
+
+Beams between two points at any angle, one entity each, with tapers and glow from the texture:
+
+```tsx
+<UiBeam id="laser" from={getScreenPoint(0.2, 0.5)} to={getScreenPoint(0.8, 0.3)} style="laser" color={Color4.Red()} />
+```
+
+Styles `taper`, `laser`, `comet` and `lightning`; details in [docs/components.md#beams](docs/components.md#beams).
+
+Positions are virtual-canvas pixels; `getScreenPoint(x, y)` takes 0–1 fractions. Particles are off on mobile unless you call `particleHostLayer.setMobileEnabled(true)`. Options: [docs/components.md#particles](docs/components.md#particles).
 
 <sub>[↑ Back to contents](#contents)</sub>
 

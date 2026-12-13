@@ -1,5 +1,5 @@
 import type { Layer } from '../../../ui-component-kit'
-import { toastHostLayer, tooltipHostLayer } from '../../../ui-component-kit'
+import { particleHostLayer, toastHostLayer, tooltipHostLayer } from '../../../ui-component-kit'
 
 import { demoAnimationsLayer }               from './components/demo.animations.layer'
 import { demoBackgroundsLayer }              from './components/demo.backgrounds.layer'
@@ -47,7 +47,11 @@ import { demoTimersLayer }                   from './layouts/demo.timers.layer'
 import { demoDialoguesLayer }                from './layouts/demo.dialogues.layer'
 import { demoModalLayer }                    from './layouts/demo.modal.layer'
 
-import { demoComponentsNavLayer, demoLayoutsNavLayer, demoNavTabsLayer, demoZonesNavLayer } from './nav/demo.nav.layer'
+import { demoBeamsOverlayLayer }             from './particles/demo.particles.beams.layer'
+import { demoParticleMarkersLayer }          from './particles/demo.particles.markers.layer'
+import { PARTICLE_PANEL_LAYERS }             from './particles/demo.particles.panels'
+
+import { demoComponentsNavLayer, demoLayoutsNavLayer, demoNavTabsLayer, demoParticlesNavLayer, demoZonesNavLayer } from './nav/demo.nav.layer'
 
 
 /** Showcase demo layer list. Comment out entries to hide them. */
@@ -75,6 +79,7 @@ export const layers: Layer[] = [
 	demoNavTabsLayer,
 	demoComponentsNavLayer,
 	demoLayoutsNavLayer,
+	demoParticlesNavLayer,
 	demoZonesNavLayer,
 
 	// Component demos.
@@ -108,7 +113,13 @@ export const layers: Layer[] = [
 	demoDialoguesLayer,
 	demoModalLayer,
 
+	// Particle demos.
+	...PARTICLE_PANEL_LAYERS,
+
 	infoLayer,
+	demoParticleMarkersLayer,
+	demoBeamsOverlayLayer,
+	particleHostLayer,
 	toastHostLayer,
 	tooltipHostLayer,
 ]
