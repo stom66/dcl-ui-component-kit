@@ -3,7 +3,7 @@ import type { UiFontType } from '@dcl/sdk/react-ecs'
 
 import type { TextureAtlas } from '../../atlases'
 import type { EasingFn } from '../../utils/tweens'
-import type { ColorCurveSampler, CurveSampler, ParticleColorCurve, ParticleCurve } from './particles.curves'
+import type { ColorCurveSampler, CurveSampler, EasingInput, ParticleColorCurve, ParticleCurve } from './particles.curves'
 
 
 /** Motion integrator used by a live particle. */
@@ -365,18 +365,29 @@ export type TextPopupOpts = Partial<Omit<SpawnTextOpts, 'text' | 'origin'>> & {
 
 // MARK: TextSpitOpts
 /**
- * Spat-out text: scales in fast while launched upward, arcs over under
- * gravity and falls off the bottom of the screen.
+ * Spat-out text: scales in fast while it shoots up, hangs at the top, then
+ * drops off the bottom of the screen. The rise and fall have their own
+ * timing and easing; lifetime is their sum plus the hang.
  */
-export type TextSpitOpts = Partial<Omit<SpawnTextOpts, 'text' | 'origin'>> & {
+export type TextSpitOpts = Partial<Omit<SpawnTextOpts, 'text' | 'origin' | 'lifetime' | 'yOverLife'>> & {
 	/** Random sideways jitter of the spawn point in px. Defaults to 12. */
-	jitter? : number
+	jitter?    : number
 	/** Peak height above `origin` in px. Defaults to 240. */
-	rise?   : number
-	/** Random sideways launch speed (± px/s). Defaults to 220. */
-	spread? : number
+	rise?      : number
+	/** Random sideways drift speed (± px/s). Defaults to 160. */
+	spread?    : number
 	/** Seconds the pop-in scale takes. Defaults to 0.14. */
-	popIn?  : number
+	popIn?     : number
+	/** Seconds to reach the peak. Defaults to 0.3. */
+	riseTime?  : number
+	/** Easing of the rise; a strong ease-out makes it hang near the top. Defaults to `'easeOutQuint'`. */
+	riseEasing?: EasingInput
+	/** Seconds held at the peak. Defaults to 0.12. */
+	hang?      : number
+	/** Seconds to fall from the peak to below the screen. Defaults to 0.45. */
+	fallTime?  : number
+	/** Easing of the fall; a strong ease-in accelerates it. Defaults to `'easeInQuart'`. */
+	fallEasing?: EasingInput
 }
 
 

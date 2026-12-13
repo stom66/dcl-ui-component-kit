@@ -991,7 +991,7 @@ Coordinates are virtual-canvas pixels (`0,0` top-left; 1920×1080 desktop, 1600�
 
 **Text popup** (`TextPopupOpts`): pops in with an overshoot, rises `rise` px (default 120), hangs, then fades. Gold with a drop shadow by default. `fontSize`, `color` / `colors`, `lifetime`, `jitter` (random sideways offset so repeats don't stack), `font`, `shadow`.
 
-**Text spit** (`TextSpitOpts`): scales in fast (`popIn` seconds, default 0.14) while launched upward, peaks `rise` px above the origin (default 240), then falls under `gravity` (default 2800) until it drops off the bottom of the screen; the lifetime is worked out from that unless you set it. `spread` (± px/s sideways, default 220) and `jitter` vary repeats. Gold with a drop shadow by default.
+**Text spit** (`TextSpitOpts`): scales in fast (`popIn`, default 0.14 s) while it shoots up `rise` px (default 240) over `riseTime` (0.3 s, `riseEasing` default `'easeOutQuint'`, so it slows hard and seems to hang), holds for `hang` (0.12 s), then drops off the bottom of the screen over `fallTime` (0.45 s, `fallEasing` default `'easeInQuart'`, so it accelerates away). `spread` (± px/s sideways drift, default 160) and `jitter` vary repeats. Gold with a drop shadow by default.
 
 **Text fly-through** (`TextFlybyOpts`): enters from off-screen on the `from` side (`'left'` default, or `'right'`), lands on `origin` (default screen centre) with a pulse to `pulseScale` (default 1.45), holds, then shrinks toward `exitScale` (default 0.45) as it accelerates off the other side. Phase lengths in seconds: `flyIn` 0.35, `pulse` 0.3, `hold` 1, `flyOut` 0.4. Built on the offset curves below.
 

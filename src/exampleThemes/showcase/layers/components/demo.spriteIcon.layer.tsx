@@ -192,7 +192,7 @@ export class DemoSpriteIconLayer extends Layer {
 				<Label key="hdr_options" cols={12} value="Playback options" margin={{ top: 6, bottom: 4 }} />
 				<Row key="options" justifyContent="flex-start" alignItems="flex-start" spacing={0}>
 					{optionCell('opt_pingpong', (
-						<SpriteIcon key="sprite_pingpong" id={ID.pingpong} atlas={spriteSheets.explosion.atlas} fps={24} offset={6} limit={18} pingPong width={OPTION_SIZE} height={OPTION_SIZE} />
+						<SpriteIcon key="sprite_pingpong" id={ID.pingpong} atlas={spriteSheets.explosionGround.atlas} fps={30} offset={8} limit={36} pingPong width={OPTION_SIZE} height={OPTION_SIZE} />
 					), 'Window + ping-pong')}
 					{optionCell('opt_interval', (
 						<SpriteIcon key="sprite_interval" id={ID.interval} atlas={spriteSheets.impact.atlas} fps={40} limit={spriteSheets.impact.frames} loopInterval={1.5} width={OPTION_SIZE} height={OPTION_SIZE} />

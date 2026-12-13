@@ -2,7 +2,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs from '@dcl/sdk/react-ecs'
 
-import { atlasParticles, type BeamStyle, Checkbox, Column, getTheme, Layer, Row, SegmentedControl, UiBeam, UiParticles, type Vec2, ZoneType } from '../../../../ui-component-kit'
+import { atlasParticles, type BeamStyle, Column, getTheme, Label, Layer, Row, SegmentedControl, Text, Toggle, UiBeam, UiParticles, type Vec2, ZoneType } from '../../../../ui-component-kit'
 
 import { BUTTON_HEIGHT, getOrigin, getTarget, ParticleDemoLayer, particleButton } from './demo.particles.shared'
 
@@ -110,11 +110,31 @@ export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 	}
 
 
+	// MARK: optionToggle
+	/** A labelled toggle for one demo option. */
+	private optionToggle(
+		key     : string,
+		label   : string,
+		value   : boolean,
+		onChange: (next: boolean) => void,
+	) {
+		return (
+			<Column key={`col_${key}`} cols={2} alignItems="flex-start" justifyContent="center">
+				<Row key={`row_${key}`} alignItems="center" spacing={8}>
+					<Toggle key={`toggle_${key}`} id={`demo_beams_${key}`} value={value} onChange={onChange} />
+					<Text key={`label_${key}`} value={label} width="auto" textWrap="nowrap" />
+				</Row>
+			</Column>
+		)
+	}
+
+
 	// MARK: content
 	protected content() {
 		const theme = getTheme()
 
 		return [
+			<Label key="hdr_continuous" cols={12} value="Continuous" />,
 			<Row key="row_styles">
 				{this.styleButton('taper',     'zigzag-leaf',   'Taper')}
 				{this.styleButton('laser',     'laser-blast',   'Laser')}
@@ -122,23 +142,26 @@ export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 				{this.styleButton('lightning', 'lightning-arc', 'Lightning')}
 			</Row>,
 			<Row key="row_options" alignItems="center">
-				<Column key="col_width" cols={5} justifyContent="center">
-					<SegmentedControl
-						id              = "demo_beams_width"
-						width           = "100%"
-						height          = {BUTTON_HEIGHT}
-						backgroundColor = {theme.colors.dark}
-						value           = {beamDemo.width}
-						options         = {WIDTHS.map((w) => ({ value: w, label: `${w}px` }))}
-						onSelect        = {(value) => { beamDemo.width = Number(value) }}
-					/>
+				<Column key="col_width" cols={7} justifyContent="center">
+					<Row key="row_width" alignItems="center" spacing={8}>
+						<Text key="label_width" value="Width" width="auto" textWrap="nowrap" />
+						<SegmentedControl
+							key             = "width"
+							id              = "demo_beams_width"
+							width           = "100%"
+							height          = {BUTTON_HEIGHT}
+							backgroundColor = {theme.colors.dark}
+							value           = {beamDemo.width}
+							options         = {WIDTHS.map((w) => ({ value: w, label: `${w}px` }))}
+							onSelect        = {(value) => { beamDemo.width = Number(value) }}
+						/>
+					</Row>
 				</Column>
-				<Column key="col_sweep" cols={2} alignItems="flex-start" justifyContent="center">
-					<Checkbox id="demo_beams_sweep" label="Sweep" value={beamDemo.sweep} onChange={(next) => { beamDemo.sweep = next }} />
-				</Column>
-				<Column key="col_fan" cols={2} alignItems="flex-start" justifyContent="center">
-					<Checkbox id="demo_beams_fan" label="Fan" value={beamDemo.fan} onChange={(next) => { beamDemo.fan = next }} />
-				</Column>
+				{this.optionToggle('sweep', 'Sweep', beamDemo.sweep, (next) => { beamDemo.sweep = next })}
+				{this.optionToggle('fan',   'Fan',   beamDemo.fan,   (next) => { beamDemo.fan = next })}
+			</Row>,
+			<Label key="hdr_oneshots" cols={12} value="One-shots" />,
+			<Row key="row_oneshots">
 				{particleButton('beam_zap', 'lightning-arc', 'Zap', zap)}
 			</Row>,
 		]

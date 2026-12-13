@@ -4,6 +4,7 @@ import { atlasParticles, spriteSheets } from '../../atlases'
 import { resolveFontAwesomeIcon, resolveGameIcon } from '../../fonts'
 import { readVirtualCanvasDimensions } from '../../utils/sizing'
 import { easingFunctions } from '../../utils/tweens'
+import { resolveEasing } from './particles.curves'
 import type { ParticleSim } from './particles.sim'
 import type { ConfettiOpts, EffectOpts, ParticleSheet, SmokeOpts, SnowOpts, SpawnBurstOpts, SpawnSteeredOpts, SpawnStreamOpts, SpawnTextOpts, TextFlybyOpts, TextPopupOpts, TextSpitOpts, Vec2 } from './particles.types'
 
@@ -410,8 +411,9 @@ export function emitTextPopup(
 // MARK: emitTextSpit
 /**
  * Text spat out of `origin` (default: screen centre): scales in fast as it
- * launches upward, arcs over `rise` px above the origin, then falls under
- * gravity until it drops off the bottom of the screen.
+ * shoots up `rise` px with a hard ease-out, hangs at the peak for `hang`
+ * seconds, then drops with a hard ease-in until it is off the bottom of the
+ * screen.
  */
 export function emitTextSpit(
 	sim   : ParticleSim,
@@ -422,14 +424,25 @@ export function emitTextSpit(
 	const canvas   = readVirtualCanvasDimensions()
 	const jitter   = opts.jitter ?? 12
 	const rise     = Math.max(1, opts.rise ?? 240)
-	const spread   = opts.spread ?? 220
-	const gravity  = Math.max(1, opts.gravity ?? 2800)
+	const spread   = opts.spread ?? 160
 	const fontSize = opts.fontSize ?? 56
 	const popIn    = opts.popIn ?? 0.14
-	// v0 = sqrt(2gh) peaks at `rise`; then fall from the apex to below the bottom edge.
-	const vy       = -Math.sqrt(2 * gravity * rise)
-	const fall     = Math.max(0, canvas.height + fontSize - (origin.y - rise))
-	const lifetime = opts.lifetime ?? ((-vy / gravity) + Math.sqrt(2 * fall / gravity))
+	const riseTime = Math.max(0.01, opts.riseTime ?? 0.3)
+	const hang     = Math.max(0, opts.hang ?? 0.12)
+	const fallTime = Math.max(0.01, opts.fallTime ?? 0.45)
+	const riseEase = resolveEasing(opts.riseEasing ?? 'easeOutQuint')
+	const fallEase = resolveEasing(opts.fallEasing ?? 'easeInQuart')
+	const lifetime = riseTime + hang + fallTime
+	// Fall from the peak to a full line below the bottom edge.
+	const drop     = Math.max(0, canvas.height + fontSize - (origin.y - rise))
+	const tPeak    = riseTime / lifetime
+	const tFall    = (riseTime + hang) / lifetime
+
+	const yOverLife = (t: number): number => {
+		if (t < tPeak) return -rise * riseEase(t / tPeak)
+		if (t < tFall) return -rise
+		return -rise + drop * fallEase((t - tFall) / Math.max(0.0001, 1 - tFall))
+	}
 
 	return emitText(sim, {
 		fontSize   : fontSize,
@@ -438,13 +451,13 @@ export function emitTextSpit(
 		fade       : false,
 		scaleFrom  : 0.2,
 		scaleTo    : 1,
-		scaleSpan  : Math.min(1, popIn / Math.max(0.01, lifetime)),
+		scaleSpan  : Math.min(1, popIn / lifetime),
 		scaleEasing: easingFunctions.easeOutBack,
 		vx         : (Math.random() - 0.5) * 2 * spread,
-		vy         : vy,
+		drag       : 1.5,
 		...opts,
-		gravity    : gravity,
 		lifetime   : lifetime,
+		yOverLife  : yOverLife,
 		text       : text,
 		origin     : {
 			x: origin.x + (Math.random() - 0.5) * 2 * jitter,
