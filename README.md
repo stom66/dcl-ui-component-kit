@@ -2227,6 +2227,8 @@ UiParticles.burst({ origin, count: 20, even: true, gravity: 0, drag: 2.5, uvs: a
 
 Particles that travel from one point to another, for "collect" effects such as coins into a wallet or XP into a bar. Steered streams launch in a direction, then home in; path streams follow a fixed arc with a fixed flight time.
 
+[![Steered, steer and pop, swarm and path arc streams](docs/media/particles_streams.gif)](docs/media/particles_streams.mp4)
+
 ```tsx
 UiParticles.steered({ from: origin, to: wallet, aimDeg: 45, onArrive: () => addCoin() })
 UiParticles.stream({ from: origin, to: wallet, duration: 0.85 })
