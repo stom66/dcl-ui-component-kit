@@ -2,7 +2,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs from '@dcl/sdk/react-ecs'
 
-import { atlasParticles, type BeamStyle, Column, getTheme, Label, Layer, Row, SegmentedControl, Text, Toggle, UiBeam, UiParticles, type Vec2, ZoneType } from '../../../../ui-component-kit'
+import { atlasParticles, type BeamStyle, Column, getTheme, H4, Layer, Row, SegmentedControl, Text, Toggle, UiBeam, UiParticles, type Vec2, ZoneType } from '../../../../ui-component-kit'
 
 import { BUTTON_HEIGHT, getOrigin, getTarget, ParticleDemoLayer, particleButton } from './demo.particles.shared'
 
@@ -18,8 +18,8 @@ const STYLE_COLORS: Record<BeamStyle, Color4> = {
 /** Thickness choices in px. Lightning uses double, since its texture leaves room for the bolt to wander. */
 const WIDTHS = [16, 32, 56]
 
-/** Fan targets: points above and below the Target ring, as offsets in px. */
-const FAN_OFFSETS = [-300, -200, -100, 100, 200, 300]
+/** Fan targets: points above the main beam's end, as offsets in px (they follow the sweep). */
+const FAN_OFFSETS = [-90, -180, -270, -360]
 
 /** Sweep radius around the Target ring, and its speed in radians per second. */
 const SWEEP_RADIUS = 160
@@ -27,6 +27,10 @@ const SWEEP_SPEED  = 1.6
 
 /** Zap length in seconds. */
 const ZAP_TIME = 0.6
+
+/** Laser shot: seconds to reach the target, then seconds to fade. */
+const SHOT_GROW = 0.12
+const SHOT_FADE = 0.3
 
 
 /** Demo state shared by the panel buttons and the beam overlay. */
@@ -37,6 +41,11 @@ const beamDemo = {
 	fan    : false,
 	angle  : 0,
 	zap    : 0,
+	/** Continuous beams shown; Stop turns them off, picking a style turns them on. */
+	on     : true,
+	/** Seconds since the laser shot fired, or -1 when idle. */
+	shot   : -1,
+	shotHit: false,
 }
 
 
@@ -68,6 +77,29 @@ function zap() {
 }
 
 
+// MARK: laserShot
+/** Fires a laser bolt that races from Origin to Target, sparks on arrival and fades. */
+function laserShot() {
+	beamDemo.shot    = 0
+	beamDemo.shotHit = false
+}
+
+
+// MARK: shotSparks
+/** Spark burst where the laser shot lands. */
+function shotSparks() {
+	UiParticles.explosion(getTarget(), {
+		count    : 10,
+		speed    : { min: 150, max: 420 },
+		size     : { min: 12, max: 24 },
+		lifetime : 0.4,
+		gravity  : 200,
+		uvChoices: [atlasParticles.uv.glow, atlasParticles.uv.dot],
+		colors   : [STYLE_COLORS.laser, Color4.White()],
+	})
+}
+
+
 // MARK: beamPair
 /** One beam drawn twice: a coloured glow, then a thinner white core over it. */
 function beamPair(
@@ -86,7 +118,7 @@ function beamPair(
 
 
 // MARK: DemoParticlesBeamsLayer
-/** Beams between the Origin and Target rings: stock styles, widths, a sweep, a fan and a lightning zap. */
+/** Beams between the Origin and Target rings: continuous styles with width, sweep and fan, plus one-shot zap and laser shot. */
 export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 	constructor() {
 		super({
@@ -106,12 +138,13 @@ export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 		label: string,
 	) {
 		const theme = getTheme()
-		return particleButton(`beam_${style}`, icon, label, () => { beamDemo.style = style }, beamDemo.style === style ? theme.colors.primary : undefined)
+		const active = beamDemo.on && beamDemo.style === style
+		return particleButton(`beam_${style}`, icon, label, () => { beamDemo.style = style; beamDemo.on = true }, active ? theme.colors.primary : undefined)
 	}
 
 
 	// MARK: optionToggle
-	/** A labelled toggle for one demo option. */
+	/** A toggle with its label, filling one grid column. */
 	private optionToggle(
 		key     : string,
 		label   : string,
@@ -119,7 +152,7 @@ export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 		onChange: (next: boolean) => void,
 	) {
 		return (
-			<Column key={`col_${key}`} cols={2} alignItems="flex-start" justifyContent="center">
+			<Column key={`col_${key}`} cols={3} alignItems="flex-start" justifyContent="center">
 				<Row key={`row_${key}`} alignItems="center" spacing={8}>
 					<Toggle key={`toggle_${key}`} id={`demo_beams_${key}`} value={value} onChange={onChange} />
 					<Text key={`label_${key}`} value={label} width="auto" textWrap="nowrap" />
@@ -134,35 +167,37 @@ export class DemoParticlesBeamsLayer extends ParticleDemoLayer {
 		const theme = getTheme()
 
 		return [
-			<Label key="hdr_continuous" cols={12} value="Continuous" />,
+			<H4 key="hdr_continuous" value="Continuous" />,
 			<Row key="row_styles">
 				{this.styleButton('taper',     'zigzag-leaf',   'Taper')}
 				{this.styleButton('laser',     'laser-blast',   'Laser')}
 				{this.styleButton('comet',     'ray-gun',       'Comet')}
 				{this.styleButton('lightning', 'lightning-arc', 'Lightning')}
+				{particleButton('beam_stop', 'cancel', 'Stop', () => { beamDemo.on = false }, theme.colors.danger)}
 			</Row>,
 			<Row key="row_options" alignItems="center">
-				<Column key="col_width" cols={7} justifyContent="center">
-					<Row key="row_width" alignItems="center" spacing={8}>
-						<Text key="label_width" value="Width" width="auto" textWrap="nowrap" />
-						<SegmentedControl
-							key             = "width"
-							id              = "demo_beams_width"
-							width           = "100%"
-							height          = {BUTTON_HEIGHT}
-							backgroundColor = {theme.colors.dark}
-							value           = {beamDemo.width}
-							options         = {WIDTHS.map((w) => ({ value: w, label: `${w}px` }))}
-							onSelect        = {(value) => { beamDemo.width = Number(value) }}
-						/>
-					</Row>
+				<Column key="col_width_label" cols={2} alignItems="flex-start" justifyContent="center">
+					<Text key="label_width" value="Width" width="auto" textWrap="nowrap" />
+				</Column>
+				<Column key="col_width" cols={4} justifyContent="center">
+					<SegmentedControl
+						key             = "width"
+						id              = "demo_beams_width"
+						width           = "100%"
+						height          = {BUTTON_HEIGHT}
+						backgroundColor = {theme.colors.dark}
+						value           = {beamDemo.width}
+						options         = {WIDTHS.map((w) => ({ value: w, label: `${w}px` }))}
+						onSelect        = {(value) => { beamDemo.width = Number(value) }}
+					/>
 				</Column>
 				{this.optionToggle('sweep', 'Sweep', beamDemo.sweep, (next) => { beamDemo.sweep = next })}
 				{this.optionToggle('fan',   'Fan',   beamDemo.fan,   (next) => { beamDemo.fan = next })}
 			</Row>,
-			<Label key="hdr_oneshots" cols={12} value="One-shots" />,
+			<H4 key="hdr_oneshots" value="One-shots" />,
 			<Row key="row_oneshots">
-				{particleButton('beam_zap', 'lightning-arc', 'Zap', zap)}
+				{particleButton('beam_zap',  'lightning-arc', 'Zap',        zap)}
+				{particleButton('beam_shot', 'laser-blast',   'Laser shot', laserShot)}
 			</Row>,
 		]
 	}
@@ -200,10 +235,18 @@ export class DemoBeamsOverlayLayer extends Layer {
 
 
 	// MARK: tick
-	/** Advances the sweep and the zap fade. */
+	/** Advances the sweep, the zap fade and the laser shot. */
 	tick(dt: number): void {
 		if (beamDemo.sweep) beamDemo.angle = (beamDemo.angle + SWEEP_SPEED * dt) % (Math.PI * 2)
 		if (beamDemo.zap > 0) beamDemo.zap = Math.max(0, beamDemo.zap - dt)
+		if (beamDemo.shot >= 0) {
+			beamDemo.shot += dt
+			if (!beamDemo.shotHit && beamDemo.shot >= SHOT_GROW) {
+				beamDemo.shotHit = true
+				shotSparks()
+			}
+			if (beamDemo.shot >= SHOT_GROW + SHOT_FADE) beamDemo.shot = -1
+		}
 	}
 
 
@@ -215,12 +258,19 @@ export class DemoBeamsOverlayLayer extends Layer {
 		const target = getTarget()
 		const style  = beamDemo.style
 		const width  = beamDemo.width * (style === 'lightning' ? 2 : 1)
-		const nodes  = [...beamPair('beam_main', origin, beamEnd(), style, width)]
+		const end    = beamEnd()
+		const nodes  = beamDemo.on ? [...beamPair('beam_main', origin, end, style, width)] : []
 
-		if (beamDemo.fan) {
+		if (beamDemo.on && beamDemo.fan) {
 			FAN_OFFSETS.forEach((offset, i) => {
-				nodes.push(...beamPair(`beam_fan_${i}`, origin, { x: target.x, y: target.y + offset }, style, width * 0.6, 0.7))
+				nodes.push(...beamPair(`beam_fan_${i}`, origin, { x: end.x, y: end.y + offset }, style, width * 0.6, 0.7))
 			})
+		}
+		if (beamDemo.shot >= 0) {
+			const grow = Math.min(1, beamDemo.shot / SHOT_GROW)
+			const fade = beamDemo.shot <= SHOT_GROW ? 1 : 1 - (beamDemo.shot - SHOT_GROW) / SHOT_FADE
+			const tip  = { x: origin.x + (target.x - origin.x) * grow, y: origin.y + (target.y - origin.y) * grow }
+			nodes.push(...beamPair('beam_shot', origin, tip, 'laser', 20, Math.max(0, fade)))
 		}
 		if (beamDemo.zap > 0) {
 			nodes.push(...beamPair('beam_zap', origin, target, 'lightning', 120, beamDemo.zap / ZAP_TIME))
